@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
 import type { ReactNode } from "react";
 import BeijingClock from "@/components/beijing-clock";
+import TechStack from "@/components/tech-stack";
 import type { EntrySummary } from "@/lib/content";
 
 type Lang = "zh" | "en";
@@ -10,11 +11,6 @@ export default function HomeOverview({ projects, lang, link, continueReading }: 
     const title = (entry: EntrySummary) => lang === "en" && entry.enTitle ? entry.enTitle : entry.title;
     const summary = (entry: EntrySummary) => lang === "en" && entry.enSummary ? entry.enSummary : entry.summary;
     const featured = [...projects].sort((a, b) => Number(!!b.featured) - Number(!!a.featured)).slice(0, 3);
-    const stack = [
-        { name: t("后端", "Backend"), tools: ["Java", "Spring Boot", "MyBatis"] },
-        { name: t("数据库", "Database"), tools: ["PostgreSQL"] },
-        { name: t("前端", "Frontend"), tools: ["React", "TypeScript", "Vite"] },
-    ];
 
     return <>
         <section className="journal-cover">
@@ -40,13 +36,7 @@ export default function HomeOverview({ projects, lang, link, continueReading }: 
                         {lang === "en" && entry.hasEnglishBody === false && <small className="journal-entry-language">Full text in Chinese</small>}
                     </article>)}
                 </section>}
-                <section className="journal-tech-stack" id="tech-stack">
-                    <div className="journal-section-title"><h2>{t("技术栈", "Tech stack")}</h2></div>
-                    {stack.map(group => <div className="journal-stack-group" key={group.name}>
-                        <h3>{group.name}</h3>
-                        <ul aria-label={group.name}>{group.tools.map(tool => <li key={tool}>{tool}</li>)}</ul>
-                    </div>)}
-                </section>
+                <TechStack lang={lang} />
             </div>
         </div>
     </>;

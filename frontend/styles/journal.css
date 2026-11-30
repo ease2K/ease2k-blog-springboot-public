@@ -110,6 +110,7 @@ html:has(.journal-site) { scroll-padding-top: calc(var(--journal-header-height) 
 .journal-stack-group ul { display: flex; flex-wrap: wrap; gap: 5px 7px; padding: 0; list-style: none; margin: 7px 0 5px; }
 .journal-stack-group li { padding: 2px 8px; border-radius: 5px; background: var(--surface-soft); color: var(--blue-text); font-size: 12px; }
 .journal-stack-group p { color: var(--muted); font-size: 13px; }
+.about-page > .journal-tech-stack + .profile-buttons { margin-block-start: 24px; }
 
 .journal-layout { padding-block: 42px 62px; }
 .journal-layout .page-heading { padding-bottom: 19px; border-bottom: 1px solid var(--line); }
