@@ -6,6 +6,14 @@ export { changelogPath, changelogCopy } from "./changelog-meta";
 export const releases: Release[] = [
     {
         date: "2026-11-30",
+        title: { zh: "补全技术栈，调整关于我页面", en: "Updated the tech stack and About page" },
+        changes: [
+            { zh: "首页和「关于我」展示同一份技术栈，补齐技术名称和版本。", en: "The homepage and About page now show the same expanded tech stack with names and versions." },
+            { zh: "「关于我」依次展示头像、简介和技术栈，并拉开平台链接与上方分隔线的距离。", en: "The About page shows the avatar, short bio, and tech stack in that order, with more space above the platform links." },
+        ],
+    },
+    {
+        date: "2026-11-30",
         title: { zh: "调整夜间阅读配色", en: "Refined the dark reading theme" },
         changes: [
             { zh: "夜间模式改用蓝灰底和暖白正文，区分页面、卡片和代码块的底色。", en: "Dark mode now uses blue-gray surfaces and warm off-white body text, with separate shades for the page, cards, and code blocks." },
