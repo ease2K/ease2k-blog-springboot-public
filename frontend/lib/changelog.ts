@@ -5,6 +5,14 @@ export { changelogPath, changelogCopy } from "./changelog-meta";
 
 export const releases: Release[] = [
     {
+        date: "2026-11-30",
+        title: { zh: "调整夜间阅读配色", en: "Refined the dark reading theme" },
+        changes: [
+            { zh: "夜间模式改用蓝灰底和暖白正文，区分页面、卡片和代码块的底色。", en: "Dark mode now uses blue-gray surfaces and warm off-white body text, with separate shades for the page, cards, and code blocks." },
+            { zh: "首页夜景调亮山峦并换上暖色月亮，项目记录按钮更醒目，标志和导航选中项继续使用原来的蓝色。", en: "The homepage mountains are brighter, the moon is warmer, and the Project notes button is easier to spot. The logo and active navigation items retain their original blue." },
+        ],
+    },
+    {
         date: "2026-11-27",
         title: { zh: "更新个人介绍", en: "Updated the personal bio" },
         changes: [
