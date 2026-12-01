@@ -16,11 +16,14 @@ npm --prefix frontend run build
 build_dir=$(mktemp -d)
 trap 'rm -rf -- "$build_dir"' EXIT
 cp -R pom.xml src "$build_dir/"
-mkdir -p "$build_dir/frontend" "$build_dir/release/content.example" "$build_dir/release/deploy" \
+mkdir -p "$build_dir/frontend" "$build_dir/release/static" "$build_dir/release/content.example" "$build_dir/release/deploy" \
     "$build_dir/release/scripts" target/release
 cp -R frontend/dist "$build_dir/frontend/"
 run_maven -B -ntp -f "$build_dir/pom.xml" package
 cp "$build_dir"/target/*.jar "$build_dir/release/blog.jar"
+cp -R "$build_dir/frontend/dist/assets" "$build_dir/release/static/"
+find "$build_dir/release/static/assets" -type f \( -name '*.js' -o -name '*.css' -o -name '*.svg' \) \
+    -exec sh -c 'for asset do gzip -n -c "$asset" > "$asset.gz" || exit $?; done' sh {} +
 cp start-local.sh "$build_dir/release/"
 cp scripts/local-postgres.sh "$build_dir/release/scripts/"
 cp deploy/*.example deploy/*.service deploy/*.timer deploy/DEPLOY.md deploy/*.py \

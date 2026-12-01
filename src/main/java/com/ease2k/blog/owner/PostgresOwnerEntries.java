@@ -61,6 +61,8 @@ public class PostgresOwnerEntries implements OwnerEntries {
             if (row.deleted() || publishedOnly && !SeedArticles.visible(entry)) rows.remove(id);
             else rows.put(id, publishedOnly ? entry : view(entry, row.revision(), row.updatedAt()));
         });
+        if (publishedOnly) return new ArrayList<>(rows.values());
+
         Map<String, ObjectNode> series = new LinkedHashMap<>();
         for (var row : seriesMapper.series()) {
             ObjectNode item = object(row.payload());

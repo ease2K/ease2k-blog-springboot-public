@@ -117,6 +117,12 @@ curl -fsS "$base/feed.xml"
 
 公开版随包提供空的 Rating 快照。要查询自己的竞赛记录，可设置 `BLOG_RATINGS_LIVE=true`，并填写 `BLOG_CODEFORCES_HANDLE` 或 `BLOG_ATCODER_HANDLE`。生产配置默认开启在线刷新，只有填写账号的平台才会请求上游。刷新任务结束约 15 分钟后再次运行，上游异常时保留该平台上一次的数据并标记 `stale`。
 
+公开搜索可选用 Redis 缓存非空结果。设置 `BLOG_SEARCH_CACHE_ENABLED=true` 启用，通过 `SPRING_DATA_REDIS_HOST`、`SPRING_DATA_REDIS_PORT` 和 `SPRING_DATA_REDIS_PASSWORD` 等 Spring Boot 配置连接 Redis。结果保留 2 分钟，公开文章变更后使用新版本的缓存键。Redis 不可用时，搜索继续使用应用内的文章索引。
+
+设置 `BLOG_RATINGS_CACHE_ENABLED=true` 后，实时刷新会按平台和账号保存最近一次成功的 Rating 快照。应用启动时只恢复当前已配置账号的快照，并将其标记为 `stale`，直到对应平台刷新成功。
+
+将 `MANAGEMENT_SERVER_PORT` 设置为区别于网站端口的空闲端口，即可从服务器的回环地址读取 `/actuator/prometheus`。`blog_search_cache_requests_total` 按 `outcome` 统计命中、未命中和回退，`blog_search_duration_seconds` 按 `mode` 区分 Redis 与本地搜索，并提供 P95。计数和耗时按应用进程统计。
+
 ## 文章来源和发布流程
 
 - **基础文章**位于 [articles.json](src/main/resources/data/articles.json)。部署可用 `BLOG_CONTENT_DIRECTORY` 指向含有 `articles.json` 的独立目录，目录里的 JSON 会取代随包基础文章。加载发生在启动时，修改后需重启。离线导入旧站内容的命令在 [部署说明](deploy/DEPLOY.md)。

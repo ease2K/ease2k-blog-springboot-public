@@ -48,3 +48,5 @@ export BLOG_EDITOR_DIRECTORY="$PWD/data/restored-editor"
 ## Linux 配置示例
 
 `deploy/` 内的 systemd 和 Nginx 文件可用于搭建单独的 Linux 实例。应用模板使用 `/opt/ease2k-blog-springboot-postgresql/current` 作为解包目录，服务账户为 `easeblog-postgres`，配置文件为 `/etc/ease2k-blog-springboot-postgresql.env`。根据 `blog.env.example` 配置 PostgreSQL、站点来源与私有编辑目录。启用工作台时，在配置文件与 `nginx-owner-proxy.conf.example` 中设置同一个新代理密钥。备份单位使用同一环境文件和独立的 `/var/backups/ease2k-blog-postgresql` 目录。
+
+参考配置从解包目录的 `static/assets/` 直接发送带哈希的前端资源。支持 gzip 的客户端会收到预压缩的 JavaScript、CSS 和 SVG。请从同一个发布包切换 `blog.jar` 和 `static/assets/`，并确保 Nginx 用户可读取静态文件。使用前通过 `nginx -V` 确认已包含 `http_gzip_static_module`，配置后运行 `nginx -t`。若 Nginx 缺少该模块，可以暂时去掉 `gzip_static on;`，继续直接发送原始文件。旧发布包或找不到静态文件时，Nginx 会请求 JAR 内的资源。HTML、API 和 `/media/` 仍由 Spring Boot 提供。

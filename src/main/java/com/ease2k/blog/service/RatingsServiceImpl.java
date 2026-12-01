@@ -23,6 +23,7 @@ import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class RatingsServiceImpl implements RatingsService {
@@ -30,23 +31,35 @@ public class RatingsServiceImpl implements RatingsService {
     private static final Logger LOG = LoggerFactory.getLogger(RatingsService.class);
     private final ObjectMapper mapper;
     private final boolean live;
+    private final RatingsSnapshotStore snapshotStore;
     private final String codeforcesHandle;
     private final String atcoderHandle;
     private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(4)).build();
     private volatile ObjectNode current;
 
     public RatingsServiceImpl(ObjectMapper mapper,
-                          @Value("${blog.ratings-live:false}") boolean live,
-                          @Value("${blog.codeforces-handle:}") String codeforcesHandle,
-                          @Value("${blog.atcoder-handle:}") String atcoderHandle) throws IOException {
+                              @Value("${blog.ratings-live:false}") boolean live,
+                              @Value("${blog.codeforces-handle:}") String codeforcesHandle,
+                              @Value("${blog.atcoder-handle:}") String atcoderHandle,
+                              Optional<RatingsSnapshotStore> snapshotStore) throws IOException {
         this.mapper = mapper;
         this.live = live;
-        this.codeforcesHandle = codeforcesHandle;
-        this.atcoderHandle = atcoderHandle;
+        this.snapshotStore = snapshotStore.orElse(null);
+        // 昵称只能作为固定上游地址中的一个参数。
+        this.codeforcesHandle = codeforcesHandle.matches("[A-Za-z0-9_.-]+") ? codeforcesHandle : "";
+        this.atcoderHandle = atcoderHandle.matches("[A-Za-z0-9_]+") ? atcoderHandle : "";
         try (InputStream input = new ClassPathResource("data/ratings-snapshot.json").getInputStream()) {
             current = (ObjectNode) mapper.readTree(input);
             current.withObjectProperty("codeforces").put("stale", true);
             current.withObjectProperty("atcoder").put("stale", true);
+        }
+        restore("codeforces", this.codeforcesHandle);
+        restore("atcoder", this.atcoderHandle);
+    }
+
+    private void restore(String platform, String handle) {
+        if (snapshotStore != null && !handle.isEmpty()) {
+            snapshotStore.load(platform, handle).ifPresent(snapshot -> replace(platform, snapshot));
         }
     }
 
@@ -60,16 +73,16 @@ public class RatingsServiceImpl implements RatingsService {
         if (!live) {
             return;
         }
-        // 昵称只能作为固定上游地址中的一个参数。
-        if (codeforcesHandle.matches("[A-Za-z0-9_.-]+")) {
-            refresh("codeforces", URI.create("https://codeforces.com/api/user.rating?handle=" + codeforcesHandle));
+        if (!codeforcesHandle.isEmpty()) {
+            refresh("codeforces", codeforcesHandle, URI.create("https://codeforces.com/api/user.rating?handle=" + codeforcesHandle));
         }
-        if (atcoderHandle.matches("[A-Za-z0-9_]+")) {
-            refresh("atcoder", URI.create("https://atcoder.jp/users/" + atcoderHandle + "/history/json"));
+        if (!atcoderHandle.isEmpty()) {
+            refresh("atcoder", atcoderHandle, URI.create("https://atcoder.jp/users/" + atcoderHandle + "/history/json"));
         }
     }
 
-    private void refresh(String platform, URI endpoint) {
+    private void refresh(String platform, String handle, URI endpoint) {
+        ObjectNode value;
         try {
             HttpRequest request = HttpRequest.newBuilder(endpoint).timeout(Duration.ofSeconds(6))
                     .header("Accept", "application/json").GET().build();
@@ -79,21 +92,26 @@ public class RatingsServiceImpl implements RatingsService {
             }
             JsonNode payload = mapper.readTree(response.body());
             List<RatingPoint> history = history(platform, payload);
-            ObjectNode value = mapper.createObjectNode();
+            value = mapper.createObjectNode();
             value.put("rating", history.getLast().rating());
             value.put("maxRating", history.stream().mapToInt(RatingPoint::rating).max().orElseThrow());
             value.put("fetchedAt", Instant.now().toString());
             value.put("stale", false);
             value.set("history", mapper.valueToTree(history));
-            replace(platform, value);
         } catch (InterruptedException error) {
             Thread.currentThread().interrupt();
+            return;
         } catch (IOException | RuntimeException error) {
             // 两个来源分别更新。上游异常时保留该平台上一次完整记录。
             ObjectNode fallback = (ObjectNode) current.path(platform).deepCopy();
             fallback.put("stale", true);
             replace(platform, fallback);
             LOG.warn("{} Rating 更新失败，继续使用缓存 ({})", platform, error.toString());
+            return;
+        }
+        replace(platform, value);
+        if (snapshotStore != null) {
+            snapshotStore.save(platform, handle, value);
         }
     }
 
