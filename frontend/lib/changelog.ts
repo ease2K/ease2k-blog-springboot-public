@@ -6,6 +6,14 @@ export { changelogPath, changelogCopy } from "./changelog-meta";
 export const releases: Release[] = [
     {
         date: "2026-12-01",
+        title: { zh: "优化静态资源交付和文章更新", en: "Improved asset delivery and article updates" },
+        changes: [
+            { zh: "发布包预压缩 JavaScript、CSS 和 SVG，Nginx 可直接发送这些文件，减少应用服务的压缩开销。", en: "Release packages include precompressed JavaScript, CSS, and SVG files that Nginx can serve directly." },
+            { zh: "文章发布或撤下后，重建公开文章列表时省去工作台专栏查询。", en: "Refreshing the public article list after publication or withdrawal skips the workbench's series query." },
+        ],
+    },
+    {
+        date: "2026-12-01",
         title: { zh: "接入 Redis 搜索缓存与 Rating 快照", en: "Added Redis search caching and rating snapshots" },
         changes: [
             { zh: "站内搜索可将非空结果缓存 2 分钟。文章更新或撤下后，下一次查询就会使用新内容。Redis 不可用时继续使用本地索引。", en: "Site search can cache non-empty results for two minutes. Edits and withdrawals take effect on the next search. If Redis is unavailable, searches use the local index." },
