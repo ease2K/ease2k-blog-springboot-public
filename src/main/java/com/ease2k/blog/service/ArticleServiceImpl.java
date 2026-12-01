@@ -2,6 +2,8 @@ package com.ease2k.blog.service;
 
 import com.ease2k.blog.model.Article;
 import com.ease2k.blog.repository.ArticleRepository;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
@@ -21,11 +23,20 @@ public class ArticleServiceImpl implements ArticleService {
 
     private final ArticleRepository repository;
     private final ObjectMapper mapper;
+    private final RedisSearchCache searchCache;
+    private final Timer searchDuration;
     private volatile Index index;
 
-    public ArticleServiceImpl(ArticleRepository repository, ObjectMapper mapper) {
+    public ArticleServiceImpl(ArticleRepository repository, ObjectMapper mapper, Optional<RedisSearchCache> searchCache,
+                              MeterRegistry metrics) {
         this.repository = repository;
         this.mapper = mapper;
+        this.searchCache = searchCache.orElse(null);
+        this.searchDuration = Timer.builder("blog.search.duration")
+                .description("公开文章搜索耗时")
+                .tag("mode", searchCache.isPresent() ? "redis" : "local")
+                .publishPercentiles(0.95)
+                .register(metrics);
     }
 
     @Override
@@ -56,7 +67,19 @@ public class ArticleServiceImpl implements ArticleService {
             return List.of();
         }
         String keyword = value.substring(0, Math.min(200, value.length()));
-        return index(repository.snapshot()).searchEntries().stream()
+        return searchDuration.record(() -> searchKeyword(keyword));
+    }
+
+    private List<ObjectNode> searchKeyword(String keyword) {
+        ArticleRepository.Snapshot snapshot = repository.snapshot();
+        if (searchCache == null) {
+            return searchSnapshot(snapshot, keyword);
+        }
+        return searchCache.getOrLoad(snapshot.version(), keyword, () -> searchSnapshot(snapshot, keyword));
+    }
+
+    private List<ObjectNode> searchSnapshot(ArticleRepository.Snapshot snapshot, String keyword) {
+        return index(snapshot).searchEntries().stream()
                 .map(entry -> searchEntry(entry, keyword))
                 .flatMap(Optional::stream)
                 .limit(30)

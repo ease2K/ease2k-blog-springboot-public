@@ -5,6 +5,15 @@ export { changelogPath, changelogCopy } from "./changelog-meta";
 
 export const releases: Release[] = [
     {
+        date: "2026-12-01",
+        title: { zh: "接入 Redis 搜索缓存与 Rating 快照", en: "Added Redis search caching and rating snapshots" },
+        changes: [
+            { zh: "站内搜索可将非空结果缓存 2 分钟。文章更新或撤下后，下一次查询就会使用新内容。Redis 不可用时继续使用本地索引。", en: "Site search can cache non-empty results for two minutes. Edits and withdrawals take effect on the next search. If Redis is unavailable, searches use the local index." },
+            { zh: "新增搜索缓存命中、未命中、回退次数和搜索 P95 耗时指标。", en: "Added metrics for search cache hits, misses, fallbacks, and 95th-percentile search latency." },
+            { zh: "分别保存 Codeforces 和 AtCoder 最近一次成功的 Rating 快照，服务重启后可恢复，并继续刷新。", en: "The service can restore the last successful Codeforces and AtCoder rating snapshots after a restart and refresh each platform separately." },
+        ],
+    },
+    {
         date: "2026-11-30",
         title: { zh: "补全技术栈，调整关于我页面", en: "Updated the tech stack and About page" },
         changes: [
