@@ -41,7 +41,8 @@ function PlatformIcon({ platform }: { platform: "codeforces" | "atcoder" | "gith
 }
 
 function BrandMark({ className }: { className: string }) {
-    return <span className={"e-mark " + className} aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false"><path d="M19 14H46V21H27V28H43V35H27V43H46V50H19Z" fill="currentColor" /></svg></span>;
+    // 页眉和头像共用标签页图标，紧邻标志的站名负责提供可访问名称。
+    return <img className={"e-mark " + className} src="/favicon.svg?v=e-code" width="256" height="256" alt="" />;
 }
 
 function Nickname() {

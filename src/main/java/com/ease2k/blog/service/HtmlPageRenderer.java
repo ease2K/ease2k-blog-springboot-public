@@ -83,6 +83,11 @@ public class HtmlPageRenderer implements PageRenderer {
                 .append("<link rel=\"canonical\" href=\"").append(escaped(canonical)).append("\">")
                 .append(meta("og:title", fullTitle)).append(meta("og:description", description))
                 .append(meta("og:url", canonical)).append(meta("og:type", article == null ? "website" : "article"));
+        // 分享预览使用绝对地址和 PNG，便于外部平台抓取。
+        head.append(meta("og:image", site.origin() + "/share-card.png?v=e-code"))
+                .append(meta("og:image:width", "1200"))
+                .append(meta("og:image:height", "630"))
+                .append("<meta name=\"twitter:card\" content=\"summary_large_image\">");
         if (article != null) {
             head.append("<script type=\"application/ld+json\">").append(json(Map.of(
                     "@context", "https://schema.org", "@type", "BlogPosting",
