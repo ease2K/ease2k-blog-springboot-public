@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="26" viewBox="0 0 96 26" role="img">
+<title>Taro</title>
+<!-- 徽章沿用个人主页的尺寸，左侧放图标，右侧放技术名称。 -->
+<rect width="96" height="26" rx="5" fill="#0879AE"/>
+<path fill="#fff" d="M5 0H26V26H5Q0 26 0 21V5Q0 0 5 0Z"/>
+<text x="13" y="17" text-anchor="middle" fill="#0879AE" font-family="Arial, sans-serif" font-size="10" font-weight="bold">T</text>
+<text x="61" y="17" text-anchor="middle" fill="#fff" font-family="Arial, sans-serif" font-size="11" font-weight="bold">Taro</text>
+</svg>

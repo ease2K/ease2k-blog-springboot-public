@@ -1,11 +1,9 @@
-import { Blocks, Cable, Coffee, Database, DatabaseZap, Layers, Network, type LucideIcon } from "lucide-react";
-
-// 品牌图标随站点发布，缺少专属标志的技术使用功能图标。
-const icons: Record<string, string | LucideIcon> = {
-    Java: Coffee, "C++": "cplusplus", JavaScript: "javascript", TypeScript: "typescript", SQL: Database,
-    "Spring Boot": "springboot", "Spring MVC": "spring", MyBatis: Network, "Spring JDBC": DatabaseZap,
-    WebSocket: Cable, JWT: "jsonwebtokens", HTML: "html5", CSS: "css", React: "react", Vue: "vuedotjs",
-    Vite: "vite", Taro: Layers, "uni-app": Blocks, WeChat: "wechat", MySQL: "mysql", PostgreSQL: "postgresql",
+// 首页与关于页共用本地徽章，尺寸沿用 GitHub 个人主页。
+const badges: Record<string, string> = {
+    Java: "java", "C++": "cplusplus", JavaScript: "javascript", TypeScript: "typescript", SQL: "sql",
+    "Spring Boot": "springboot", "Spring MVC": "spring", MyBatis: "mybatis", "Spring JDBC": "spring-jdbc",
+    WebSocket: "websocket", JWT: "jsonwebtokens", HTML: "html5", CSS: "css", React: "react", Vue: "vuedotjs",
+    Vite: "vite", Taro: "taro", "uni-app": "uni-app", WeChat: "wechat", MySQL: "mysql", PostgreSQL: "postgresql",
     SQLite: "sqlite", Redis: "redis", Maven: "apachemaven", Nginx: "nginx", Git: "git", Codex: "openai",
 };
 
@@ -28,13 +26,9 @@ export default function TechStack({ lang }: { lang: "zh" | "en" }) {
         {stack.map(group => <div className="journal-stack-group" key={group.name}>
             <h3>{group.name}</h3>
             <ul aria-label={group.name}>{group.tools.map(tool => {
-                const Icon = icons[tool];
                 const label = tool === "WeChat" ? t("微信小程序", "WeChat Mini Programs") : tool;
-                return <li key={tool} tabIndex={0}>
-                    {typeof Icon === "string"
-                        ? <img src={`/brands/tech/${Icon}.svg`} alt="" width={28} height={28} />
-                        : <Icon size={28} aria-hidden="true" />}
-                    <span>{label}</span>
+                return <li key={tool}>
+                    <img src={`/brands/tech/${badges[tool]}.svg`} alt={label} width={96} height={26} />
                 </li>;
             })}</ul>
         </div>)}

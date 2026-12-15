@@ -5,6 +5,16 @@ export { changelogPath, changelogCopy } from "./changelog-meta";
 
 export const releases: Release[] = [
     {
+        date: "2026-12-15",
+        title: { zh: "更新首页介绍、技术栈与项目文章", en: "Updated the homepage bio, tech badges, and project articles" },
+        changes: [
+            { zh: "更新首页与「关于我」的中英文简介，将开发方向表述为「Java 后端与 AI 全栈开发」。", en: "Updated the bilingual homepage and About bios to describe a focus on Java backend and AI full-stack development." },
+            { zh: "首页与「关于我」使用与 GitHub 个人主页同款的技术栈徽章，按类别显示图标和技术名称。", en: "The homepage and About page use GitHub profile-style badges that show each technology's icon and name by category." },
+            { zh: "重写 ease2k-Takeout 项目文章，介绍顾客点餐、订单结算、实时通知与经营报表。", en: "Rewrote the ease2k-Takeout article to cover ordering, checkout, live alerts, and sales reports." },
+            { zh: "重写个人博客项目文章，说明文章发布后首页摘要、全文搜索与详情页如何同步更新。", en: "Rewrote the blog project article to explain how publishing keeps homepage summaries, full-text search, and article pages in sync." },
+        ],
+    },
+    {
         date: "2026-12-01",
         title: { zh: "优化静态资源交付和文章更新", en: "Improved asset delivery and article updates" },
         changes: [
