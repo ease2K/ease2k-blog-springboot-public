@@ -17,7 +17,8 @@ export default function HomeOverview({ projects, lang, link, continueReading }: 
             <div className="journal-landscape" aria-hidden="true" />
             <div className="wrap journal-cover-inner">
                 <h1><span className="journal-cover-name">{t("eAs1nGG-_-", "eAs1nGG-_-'s")}</span>{t(" 的个人博客", " personal blog")}</h1>
-                <p>{t("这个博客使用 Spring Boot、MyBatis 和 PostgreSQL，前端使用 React 和 TypeScript。示例涵盖 HTTP 请求、草稿编辑和博客项目。", "This blog uses Spring Boot, MyBatis, and PostgreSQL with React and TypeScript. The examples cover HTTP requests, draft editing, and building the blog.")}</p>
+                {/* 首页概括当前方向，具体工具放在下方技术栈。 */}
+                <p>{t("我在华中农业大学读计算机科学与技术，专注于 Java 后端和 AI 辅助全栈开发。以前用 C++ 打算法竞赛，现在喜欢把自己的想法做成能用的产品。这里记录我的开发实践和日常生活。", "I study computer science at Huazhong Agricultural University and focus on Java backend and AI-assisted full-stack development. I used to compete in programming contests with C++. These days I build apps and write about what I learn along the way.")}</p>
                 <div className="journal-cover-links">
                     {link("/projects", <>{t("项目记录", "Project notes")}<ArrowRight size={16} aria-hidden="true" /></>, "journal-feature-link")}
                     <a className="journal-stack-link" href="#tech-stack">{t("技术栈", "Tech stack")}<ArrowDown size={15} aria-hidden="true" /></a>
