@@ -1,5 +1,5 @@
 [
-    {
+  {
         "id": "spring-web-request",
         "kind": "article",
         "title": "一条 HTTP 请求如何找到文章",
@@ -26,7 +26,7 @@
             "order": 1
         }
     },
-    {
+  {
         "id": "sqlite-drafts",
         "kind": "article",
         "title": "PostgreSQL 如何保存草稿",
@@ -51,42 +51,103 @@
             "order": 2
         }
     },
-    {
-        "id": "personal-blog",
-        "kind": "project",
-        "title": "使用 Spring Boot 构建个人博客",
-        "enTitle": "Building a personal blog with Spring Boot",
-        "summary": "示例项目展示 Markdown 渲染、站内搜索和文章编辑。",
-        "enSummary": "The example shows Markdown rendering, site search, and editing.",
-        "body": "## 项目结构\n\nReact 管理阅读界面，Spring Boot 提供页面和 REST 接口，PostgreSQL 保存工作台数据。\n\n## 本地实验\n\n先试着修改文章摘要，再对照列表接口与详情接口响应。代码中的工作台数据目录可以独立配置。",
-        "enBody": "## Architecture\n\nReact handles the reading experience, Spring Boot serves pages and REST endpoints, and PostgreSQL stores editor data.",
-        "date": "2026-11-20",
-        "visibility": "public",
-        "tags": [
-            "Java",
-            "React"
-        ],
-        "read": 2,
-        "project": {
-            "status": "complete",
-            "stack": [
-                "Spring Boot",
-                "React",
-                "PostgreSQL"
-            ],
-            "problem": "在一个项目里练习公开阅读与私有编辑。",
-            "enProblem": "Practice public reading and private editing in one project.",
-            "outcomes": [
-                "文章详情",
-                "草稿与修订",
-                "RSS 订阅"
-            ],
-            "enOutcomes": [
-                "Article pages",
-                "Drafts and revisions",
-                "RSS feeds"
-            ],
-            "sourceUrl": "https://github.com/ease2K/ease2k-blog-springboot-public"
-        }
-    }
+  {
+    "id": "personal-blog",
+    "kind": "project",
+    "title": "ease2K 个人博客：从文章发布到全文搜索",
+    "enTitle": "The ease2K Blog: From Publishing to Full-Text Search",
+    "summary": "我用 Spring Boot 和 React 搭建了个人博客。文章发布后，首页摘要、全文搜索与文章详情如何保持一致，是这套系统的设计重点。",
+    "enSummary": "I built my blog with Spring Boot and React. Its publishing workflow keeps homepage summaries, search results and article pages in sync.",
+    "body": "修改一篇文章的标题后，读者可能从首页看到新标题，也可能通过旧关键词搜索，或直接打开收藏的链接。维护这个博客时，我需要解决一个具体问题：如何让这三个入口都能读到最新发布的内容？\n\n## 从工作台发布文章\n\n我在站主工作台用 Markdown 编写技术文章、项目记录和日常随笔。编辑过程中可以保存草稿、管理配图，也可以查阅历史版本，核对某次修改前的表述。工作台通过 MyBatis 将内容写入 PostgreSQL。\n\n博客随应用提供一组基础文章。工作台中如果存在相同 ID 的记录，系统会优先采用工作台版本。即使我将文章转为私有或移入回收站，原来的基础文章也不会重新出现在公开列表中。\n\n## 首页和搜索如何同步更新\n\n后端为公开文章维护一份快照，其中包含文章列表和按 ID 查询的索引。公开内容发生变化时，系统会等数据库事务提交后再更新版本号。下一次读取时，服务根据新版本重建快照。\n\n首页只需要标题、摘要和标签等信息，无需传输每篇文章的完整正文。搜索则需要检查标题、摘要、标签及正文，并返回包含匹配内容的摘录。两者的数据来自同一版本的快照。\n\n例如，我在正文中补充了一个原先没有出现过的类名。发布后，读者就可以通过这个类名找到文章。即使启用了 Redis 搜索缓存，新版本也会使用新的缓存键。Redis 暂时不可用时，应用仍可通过本地索引完成查询。\n\n## 打开文章链接时发生了什么\n\n读者直接访问文章链接时，Spring Boot 先将 Markdown 渲染为 HTML，并生成页面摘要和分享信息。浏览器收到的首屏页面已经包含正文。随后，React 负责公式排版、代码高亮和页内搜索等交互。\n\n对于包含算法推导和示例代码的长文，读者可以先阅读正文，再通过页内搜索定位变量或函数。若希望持续跟踪更新，也可以通过 RSS 订阅公开文章。",
+    "enBody": "After I revise an article, a reader might see it on the homepage, search for a phrase or open a bookmark. How can all three paths lead to the latest published version?\n\n## Publishing from the editor\n\nI write technical articles, project notes and personal essays in Markdown. The editor lets me save drafts, manage images and check earlier revisions. It uses MyBatis to store content in PostgreSQL.\n\nThe application ships with a collection of articles. A record in the editor takes precedence over a bundled article with the same ID. If I make an article private or move it to the trash, the original copy stays out of the public listing.\n\n## Keeping summaries and search in sync\n\nThe backend maintains a snapshot of public articles, including a list and an index by ID. When a change affects public content, the version advances after the database transaction commits. The next read rebuilds the snapshot.\n\nThe homepage needs titles, summaries and tags, so the list response omits full article bodies. Search examines those fields and the body, returning excerpts around matches. Both use the same snapshot version.\n\nSuppose I add a class name that never appeared in the article before. Once I publish the revision, readers can find it by that name. With optional Redis caching enabled, a new version also gets a new cache key. If Redis is unavailable, the application can still search its local index.\n\n## Opening an article link\n\nWhen someone opens a direct link, Spring Boot renders the Markdown as HTML and prepares the page description and sharing metadata. The initial page already contains the article. React then handles math typesetting, syntax highlighting and in-page search.\n\nReaders can start with an algorithm explanation and then locate a variable or function in a long code sample. They can also subscribe to public posts through RSS.",
+    "date": "2026-11-20",
+    "visibility": "public",
+    "tags": [
+      "React",
+      "TypeScript",
+      "Spring Boot",
+      "PostgreSQL",
+      "个人网站"
+    ],
+    "read": 2,
+    "project": {
+      "status": "active",
+      "stack": [
+        "React",
+        "TypeScript",
+        "Vite",
+        "Java",
+        "Spring Boot",
+        "MyBatis",
+        "PostgreSQL"
+      ],
+      "problem": "文章更新后，如何让首页摘要、搜索结果与详情页保持一致？",
+      "enProblem": "How do summaries, search results and article pages stay in sync after publication?",
+      "outcomes": [
+        "Markdown 草稿与历史版本管理",
+        "按公开内容版本更新搜索索引",
+        "服务端渲染正文，支持代码高亮与公式排版"
+      ],
+      "enOutcomes": [
+        "Markdown drafts and revision history",
+        "Search indexing by public content version",
+        "Server-rendered articles with code highlighting and math"
+      ],
+      "sourceUrl": "https://github.com/ease2K/ease2k-blog-springboot-public",
+      "demoUrl": "/"
+    },
+    "modifiedAt": "2026-12-15T10:35:37Z",
+    "updateNote": "补充文章发布、公开内容快照、搜索缓存与首屏渲染的实现。",
+    "enUpdateNote": "Documented publishing, public snapshots, search caching and initial rendering."
+  },
+  {
+    "id": "ease2k-sky-out",
+    "kind": "project",
+    "title": "ease2k-Takeout",
+    "enTitle": "ease2k-Takeout",
+    "summary": "面向单店的外卖点餐系统。顾客可通过 H5 或微信小程序下单，商家在同一工作台管理菜单、处理订单并查看经营报表。",
+    "enSummary": "A single-store ordering system with a mobile website, a WeChat Mini Program and a merchant dashboard for menus, orders and sales reports.",
+    "body": "顾客把一份番茄鸡蛋饭加入购物车后，如果商家调整了价格，订单应当按哪个价格结算？如果顾客连续点击两次提交，商家会收到几份订单？\n\n在开发 ease2k-Takeout 时，我把这两个问题放在同一个环节处理。顾客端负责记录选择，服务端在创建订单时核对菜单、计算金额，并确定本次结算包含哪些商品。\n\n## 从选餐到结算\n\n顾客端使用 React 和 Taro，共用一套代码构建 H5 页面与微信小程序。顾客可以选择菜品口味、搭配套餐饮品，填写收货地址，并选择立即配送或预约配送。\n\n提交订单时，Spring Boot 服务先校验收货地址的归属，再在数据库事务中锁定当前用户的购物车条目。计价服务按最新菜单核对商品和规格，重新计算餐品金额与打包费。如果价格发生变化，系统会中止本次提交，避免顾客在不知情的情况下按新价格下单。\n\n订单和明细写入 MySQL 后，系统只清理本次结算涉及的条目。即使两个提交请求几乎同时到达，后一个请求也无法再次使用同一批条目创建订单。\n\n## 商家何时收到新订单\n\n系统采用模拟支付。顾客在下单后有 15 分钟完成支付，支付成功后，订单从「待付款」转为「待接单」。商家接单后，可在 React 工作台中依次开始派送、确认完成。\n\n来单通知会写入数据库，事务提交后再通过 WebSocket 推送。商家即使错过实时提醒，也可以在通知中心查阅记录。顾客仅能对已付款且尚未接单的订单催单，Redis 将同一订单的催单间隔限制为 60 秒。\n\n## 从订单明细到经营报表\n\n商家可以按日期查看营业额、订单完成率和销量排名，并将报表导出为 Excel。例如，评估某款套餐的销售情况时，可以先查看它是否进入销量前十，再结合同期订单完成率判断门店的履约情况。",
+    "enBody": "What happens if a restaurant changes the price of a dish after a customer adds it to the cart? What if the customer taps Submit twice?\n\nIn ease2k-Takeout, the server resolves both questions at checkout. The customer app records the selections. The server checks the menu, calculates the total and determines which cart items belong to the order.\n\n## Checking the cart\n\nThe mobile website and WeChat Mini Program share a React and Taro codebase. Customers can select options and drinks, enter an address and request immediate or scheduled delivery.\n\nThe Spring Boot service verifies that the address belongs to the customer and locks the relevant cart rows in a database transaction. It checks the items and options against the current menu and recalculates the food and packaging charges. A price change stops checkout so the customer cannot unknowingly order at the new price.\n\nOnce MySQL stores the order and its line items, the service clears only the rows included in that order. A second request cannot reuse those rows to create another order.\n\n## Notifying the restaurant\n\nCustomers have 15 minutes to complete a simulated payment. Payment moves the order into the queue for acceptance. Staff can then accept the order, send it out for delivery and mark it complete in the React dashboard.\n\nThe service saves each notification in the database and sends it over WebSocket after the transaction commits. Staff can find missed alerts in the notification center. Customers can send reminders only while a paid order awaits acceptance. Redis enforces a 60-second interval per order.\n\n## Reviewing sales\n\nStaff can select a date range, review revenue, completion rates and the ten best-selling items, and export the report to Excel. For example, they can check whether a meal deal reached the top ten and review how many orders the store completed during the same period.",
+    "date": "2026-11-27",
+    "tags": [
+      "Java",
+      "Spring Boot",
+      "MyBatis",
+      "MySQL",
+      "OpenAPI",
+      "Redis",
+      "WebSocket"
+    ],
+    "read": 2,
+    "featured": true,
+    "project": {
+      "status": "active",
+      "stack": [
+        "Java 21",
+        "Spring Boot",
+        "MyBatis",
+        "MySQL",
+        "Redis",
+        "WebSocket",
+        "React",
+        "TypeScript",
+        "Taro"
+      ],
+      "problem": "如何在菜单价格变化或顾客重复提交时，保证订单金额与明细准确？",
+      "enProblem": "How can checkout keep totals and line items accurate when prices change or customers submit twice?",
+      "outcomes": [
+        "H5 与微信小程序共用点餐流程",
+        "服务端核价与重复提交控制",
+        "实时来单通知、经营统计与 Excel 导出"
+      ],
+      "enOutcomes": [
+        "Shared ordering flow for mobile web and WeChat",
+        "Server-side pricing and duplicate order prevention",
+        "Live order alerts, sales reports and Excel export"
+      ],
+      "sourceUrl": "https://github.com/ease2K/ease2k-Takeout-public"
+    },
+    "modifiedAt": "2026-12-15T10:35:37Z"
+  }
 ]

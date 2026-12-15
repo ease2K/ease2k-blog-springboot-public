@@ -176,10 +176,10 @@ export default function Blog({ initialPath = "/", initialData, initialEntry, ini
     useEffect(() => {
         const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
         const origin = canonical ? new URL(canonical.href).origin : window.location.origin;
-        // 站内跳转和语言切换时，保持与服务端首屏摘要一致。
+        // 首页和关于页切换语言时，摘要与服务端首屏保持一致。
         const pageDescription = active === "about"
-            ? t("我是 ease2K，华中农业大学计算机科学与技术专业学生，专注于 Java 后端和 AI 辅助全栈开发。这里介绍我的项目、算法竞赛经历和个人兴趣。", "I’m ease2K, a computer science student at Huazhong Agricultural University focused on Java backends and AI-assisted full-stack development. Explore my projects, past programming contests and interests.")
-            : t("ease2K 的个人博客，记录 AI 辅助全栈开发、Java 后端、数据库、开源项目、算法竞赛经历与日常生活。", "Personal blog of ease2K on AI-assisted full-stack development, Java backends, databases, open source, past programming contests and daily life.");
+            ? t("我是 ease2K，专业为计算机科学与技术，专注于 Java 后端与 AI 全栈开发。这里介绍我的项目、算法竞赛经历与个人兴趣。", "I’m ease2K. My background is in computer science and technology, and I focus on Java backend and AI full-stack development. Explore my projects, past programming contests and interests.")
+            : t("ease2K 的个人博客，记录 AI 全栈开发、Java 后端、数据库、开源项目、算法竞赛经历与日常生活。", "Personal blog of ease2K on AI full-stack development, Java backends, databases, open source, past programming contests and daily life.");
         const url = origin + path, description = isChangelog ? changelogCopy.description[lang] : selected ? lang === "en" ? selected.enSummary || excerpt(selected.enBody || selected.body) : selected.summary || excerpt(selected.body) : pageDescription;
         if (canonical) canonical.href = url;
         for (const [selector, value] of [['meta[name="description"]', description], ['meta[property="og:title"]', document.title], ['meta[property="og:description"]', description], ['meta[property="og:url"]', url], ['meta[property="og:type"]', selected ? "article" : "website"]]) document.querySelector(selector)?.setAttribute("content", value);
@@ -306,8 +306,8 @@ export default function Blog({ initialPath = "/", initialData, initialEntry, ini
             {active === "about" && <div className="about-page">
                 <div className="page-heading"><div><h1>{t("关于我", "About me")}</h1></div></div>
                 <div className="about-identity"><BrandMark className="avatar large" /><div><h2><Nickname /></h2><p>ease2K · AI Full-Stack Developer · Former Competitive Programmer</p></div></div>
-                <p className="about-intro">{t("你好，我是 ease2K，在华中农业大学读计算机科学与技术。我主要做 Java 后端开发，也用 React 和 TypeScript 写前端。", "Hi, I’m ease2K. I study computer science at Huazhong Agricultural University. I mostly build Java backends and use React and TypeScript for the frontend.")}</p>
-                <p className="about-intro">{t("我喜欢从自己的需求出发做项目，从梳理需求、写代码到测试和部署，都会用 Codex 辅助开发。写代码之外，我喜欢看 F1，也喜欢玩模拟赛车。", "I like building things I need. I use Codex to help define requirements, write code, test and deploy my projects. Away from the keyboard, I enjoy watching Formula 1 and sim racing.")}</p>
+                <p className="about-intro">{t("我是 ease2K，专业为计算机科学与技术，专注于 Java 后端与 AI 全栈开发。我的主要技术栈包括 Spring Boot、React 和 TypeScript。", "I’m ease2K. My background is in computer science and technology. I focus on Java backend and AI full-stack development, primarily with Spring Boot, React and TypeScript.")}</p>
+                <p className="about-intro">{t("我的项目大多源于实际需求。我使用 Codex 参与需求分析、编码、测试与部署。工作之余，我关注一级方程式赛车（F1），也喜欢模拟赛车。", "I like building things I need. I use Codex to help define requirements, write code, test and deploy my projects. Away from the keyboard, I enjoy watching Formula 1 and sim racing.")}</p>
                 <div className="profile-buttons">
                     <IconLink href={profiles.github}><PlatformIcon platform="github" />GitHub</IconLink>
                     <a className="profile-link" href="mailto:eas1ng@outlook.com">{t("邮箱", "Email")}</a>
@@ -315,7 +315,7 @@ export default function Blog({ initialPath = "/", initialData, initialEntry, ini
                 </div>
                 <section className="about-section">
                     <h2>{t("代表项目", "Featured projects")}</h2>
-                    <p>{t("我在维护这个博客和 ease2k Takeout 外卖系统。博客让我有机会实践全文搜索，外卖系统让我更深入地研究数据库索引、缓存和实时订单通知。", "I maintain this blog and ease2k Takeout. The blog gave me a chance to implement full-text search. Working on Takeout taught me more about database indexes, caching and real-time order notifications.")}</p>
+                    <p>{t("我目前维护个人博客和 ease2k-Takeout 外卖系统。在博客中，我实现了全文搜索和文章版本管理。在外卖系统中，我重点研究数据库索引、缓存与实时订单通知。", "I maintain this blog and ease2k-Takeout. The blog gave me a chance to implement full-text search and article versioning. Working on Takeout taught me more about database indexes, caching and real-time order notifications.")}</p>
                     <div className="about-actions">
                         {list.filter(e => e.kind === "project" && (e.id === "personal-blog" || /takeout/i.test(e.title))).map(e => internal("/entry/" + e.id, title(e), "text-action"))}
                         {internal("/projects", t("全部项目", "All projects"), "text-action")}
@@ -339,7 +339,7 @@ export default function Blog({ initialPath = "/", initialData, initialEntry, ini
                 </section>
                 <section className="about-section">
                     <h2>{t("关于这个站点", "About this website")}</h2>
-                    <p>{t("给学习与生活留一处可以回头看的地方。文章慢慢整理，日常随时记录，项目持续更新。", "A place to look back on what I learn and what I live. Writing, everyday notes, and projects, collected over time.")}</p>
+                    <p>{t("本站收录技术文章、项目开发记录与日常随笔。", "This site collects my technical articles, project notes and personal essays.")}</p>
                     <div className="about-actions">{internal("/entry/personal-blog", <>{t("查看站点项目", "Read about the site")}<ChevronRight size={15} /></>, "text-action")}<a className="text-action" href={sourceRepository} target="_blank" rel="noopener noreferrer"><PlatformIcon platform="github" />{t("查看 GitHub 源码", "View source on GitHub")}<ArrowUpRight size={15} aria-hidden="true" /></a></div>
                 </section>
             </div>}

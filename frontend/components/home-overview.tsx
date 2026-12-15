@@ -17,8 +17,8 @@ export default function HomeOverview({ projects, lang, link, continueReading }: 
             <div className="journal-landscape" aria-hidden="true" />
             <div className="wrap journal-cover-inner">
                 <h1><span className="journal-cover-name">{t("eAs1nGG-_-", "eAs1nGG-_-'s")}</span>{t(" 的个人博客", " personal blog")}</h1>
-                {/* 首页概括当前方向，具体工具放在下方技术栈。 */}
-                <p>{t("我在华中农业大学读计算机科学与技术，专注于 Java 后端和 AI 辅助全栈开发。以前用 C++ 打算法竞赛，现在喜欢把自己的想法做成能用的产品。这里记录我的开发实践和日常生活。", "I study computer science at Huazhong Agricultural University and focus on Java backend and AI-assisted full-stack development. I used to compete in programming contests with C++. These days I build apps and write about what I learn along the way.")}</p>
+                {/* 首页概括专业背景与开发方向，具体工具放在下方技术栈。 */}
+                <p>{t("我是 ease2K，专业为计算机科学与技术，专注于 Java 后端与 AI 全栈开发。我曾使用 C++ 参加算法竞赛，目前主要关注软件工程、系统设计与人工智能在软件开发中的应用。本博客记录我的技术实践、项目经验与个人思考。", "I’m ease2K. My background is in computer science and technology. I focus on Java backend and AI full-stack development. I used to compete in programming contests using C++. My current interests include software engineering, system design and the use of AI in development. I write about my projects, engineering decisions and lessons learned.")}</p>
                 <div className="journal-cover-links">
                     {link("/projects", <>{t("项目记录", "Project notes")}<ArrowRight size={16} aria-hidden="true" /></>, "journal-feature-link")}
                     <a className="journal-stack-link" href="#tech-stack">{t("技术栈", "Tech stack")}<ArrowDown size={15} aria-hidden="true" /></a>
