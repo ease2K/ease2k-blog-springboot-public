@@ -315,7 +315,7 @@ export default function Blog({ initialPath = "/", initialData, initialEntry, ini
                 </div>
                 <section className="about-section">
                     <h2>{t("代表项目", "Featured projects")}</h2>
-                    <p>{t("我目前维护个人博客和 ease2k-Takeout 外卖系统。在博客中，我实现了全文搜索和文章版本管理。在外卖系统中，我重点研究数据库索引、缓存与实时订单通知。", "I maintain this blog and ease2k-Takeout. The blog gave me a chance to implement full-text search and article versioning. Working on Takeout taught me more about database indexes, caching and real-time order notifications.")}</p>
+                    <p>{t("我目前维护个人博客和 ease2k-Takeout 外卖系统。在博客中，我实现了全文搜索和文章版本管理。在外卖系统中，我研究数据库索引、缓存与实时订单通知，也引入了 RabbitMQ 和 Apache Kafka。", "I maintain this blog and ease2k-Takeout. The blog gave me a chance to implement full-text search and article versioning. Working on Takeout taught me more about database indexes, caching and real-time order notifications. I also added RabbitMQ and Apache Kafka to Takeout.")}</p>
                     <div className="about-actions">
                         {list.filter(e => e.kind === "project" && (e.id === "personal-blog" || /takeout/i.test(e.title))).map(e => internal("/entry/" + e.id, title(e), "text-action"))}
                         {internal("/projects", t("全部项目", "All projects"), "text-action")}
