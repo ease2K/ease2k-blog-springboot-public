@@ -27,8 +27,8 @@ public class HtmlPageRenderer implements PageRenderer {
     private static final String ROOT = "<div id=\"root\"></div>";
     private static final String NOINDEX = "<meta name=\"robots\" content=\"noindex\">";
     private static final String TEMPLATE_TITLE = "<title>eAs1nGG-_- / ease2k</title>";
-    private static final String DESCRIPTION_ZH = "记录 Java 后端开发、Spring Boot 项目、数据库和个人博客的实践。";
-    private static final String DESCRIPTION_EN = "Project notes on Java backend development, Spring Boot, databases, and building a personal blog.";
+    private static final String DESCRIPTION_ZH = "ease2K 的个人博客，记录 AI 辅助全栈开发、Java 后端、数据库、开源项目、算法竞赛经历与日常生活。";
+    private static final String DESCRIPTION_EN = "Personal blog of ease2K on AI-assisted full-stack development, Java backends, databases, open source, past programming contests and daily life.";
 
     private final BlogSite site;
     private final ArticleService articles;
@@ -67,6 +67,12 @@ public class HtmlPageRenderer implements PageRenderer {
         String lang = english ? "en" : "zh";
         String title = article == null ? sectionTitle(path, english) : articleTitle(article, english);
         String description = english ? DESCRIPTION_EN : DESCRIPTION_ZH;
+        // 分享链接时爬虫读取首屏 HTML，关于页单独介绍作者。
+        if ("/about".equals(path)) {
+            description = english
+                    ? "I’m ease2K, a computer science student at Huazhong Agricultural University focused on Java backends and AI-assisted full-stack development. Explore my projects, past programming contests and interests."
+                    : "我是 ease2K，华中农业大学计算机科学与技术专业学生，专注于 Java 后端和 AI 辅助全栈开发。这里介绍我的项目、算法竞赛经历和个人兴趣。";
+        }
         String summary = "";
         if (article != null) {
             summary = english && !article.enSummary().isBlank() ? article.enSummary() : article.summary();
