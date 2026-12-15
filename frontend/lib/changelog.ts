@@ -3,6 +3,7 @@ type Release = { date: string; title: Localized; changes: Localized[] };
 
 export { changelogPath, changelogCopy } from "./changelog-meta";
 
+// 按更新日期倒序排列，同一天的相关改动合并展示。
 export const releases: Release[] = [
     {
         date: "2026-12-15",
@@ -12,6 +13,8 @@ export const releases: Release[] = [
             { zh: "首页与「关于我」使用与 GitHub 个人主页同款的技术栈徽章，按类别显示图标和技术名称。", en: "The homepage and About page use GitHub profile-style badges that show each technology's icon and name by category." },
             { zh: "重写 ease2k-Takeout 项目文章，介绍顾客点餐、订单结算、实时通知与经营报表。", en: "Rewrote the ease2k-Takeout article to cover ordering, checkout, live alerts, and sales reports." },
             { zh: "重写个人博客项目文章，说明文章发布后首页摘要、全文搜索与详情页如何同步更新。", en: "Rewrote the blog project article to explain how publishing keeps homepage summaries, full-text search, and article pages in sync." },
+            { zh: "页眉、个人头像和浏览器标签页统一使用 E-Code 标志，并更新链接分享预览图。", en: "The header, profile image, and browser tab now use the E-Code mark. Shared links also have a new preview image." },
+            { zh: "「关于我」集中展示代表项目、竞赛经历和联系方式。技术栈按用途分组，具体版本信息保留在项目文档中。", en: "The About page brings together featured projects, contest history, and contact links. The tech stack groups tools by use, with version details in the project documentation." },
         ],
     },
     {
@@ -45,6 +48,13 @@ export const releases: Release[] = [
         changes: [
             { zh: "夜间模式改用蓝灰底和暖白正文，区分页面、卡片和代码块的底色。", en: "Dark mode now uses blue-gray surfaces and warm off-white body text, with separate shades for the page, cards, and code blocks." },
             { zh: "首页夜景调亮山峦并换上暖色月亮，项目记录按钮更醒目，标志和导航选中项继续使用原来的蓝色。", en: "The homepage mountains are brighter, the moon is warmer, and the Project notes button is easier to spot. The logo and active navigation items retain their original blue." },
+        ],
+    },
+    {
+        date: "2026-11-28",
+        title: { zh: "记录工作台文章操作", en: "Added article operation logs" },
+        changes: [
+            { zh: "工作台通过 Spring AOP 记录文章保存、移入回收站和恢复操作的结果与耗时，便于按文章 ID 排查问题。", en: "The workspace uses Spring AOP to log the outcome and duration of saves, moves to the trash, and restores. Each log includes the article ID for troubleshooting." },
         ],
     },
     {
@@ -113,6 +123,13 @@ export const releases: Release[] = [
         changes: [
             { zh: "文章、草稿、历史版本、专栏、图片和登录会话的数据库读写改用 MyBatis。", en: "MyBatis now handles database reads and writes for articles, drafts, revision history, series, images, and sign-in sessions." },
             { zh: "沿用原有 SQLite 数据库，保留文章、草稿、历史版本和图片。", en: "The existing SQLite database continues to store articles, drafts, revision history, and image records." },
+        ],
+    },
+    {
+        date: "2026-11-21",
+        title: { zh: "补充 Spring Boot 项目文档", en: "Expanded the Spring Boot guide" },
+        changes: [
+            { zh: "项目文档补充本地启动和 IntelliJ IDEA 调试步骤，并以文章请求为例，说明如何从控制器追踪到数据层。", en: "The guide covers local setup and debugging in IntelliJ IDEA, then traces an article request from the controller to the data layer." },
         ],
     },
     {
