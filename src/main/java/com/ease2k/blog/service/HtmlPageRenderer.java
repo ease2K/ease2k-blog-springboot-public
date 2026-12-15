@@ -27,8 +27,9 @@ public class HtmlPageRenderer implements PageRenderer {
     private static final String ROOT = "<div id=\"root\"></div>";
     private static final String NOINDEX = "<meta name=\"robots\" content=\"noindex\">";
     private static final String TEMPLATE_TITLE = "<title>eAs1nGG-_- / ease2k</title>";
-    private static final String DESCRIPTION_ZH = "ease2K 的个人博客，记录 AI 辅助全栈开发、Java 后端、数据库、开源项目、算法竞赛经历与日常生活。";
-    private static final String DESCRIPTION_EN = "Personal blog of ease2K on AI-assisted full-stack development, Java backends, databases, open source, past programming contests and daily life.";
+    // 首屏摘要与前端路由切换时的中英文文案保持一致。
+    private static final String DESCRIPTION_ZH = "ease2K 的个人博客，记录 AI 全栈开发、Java 后端、数据库、开源项目、算法竞赛经历与日常生活。";
+    private static final String DESCRIPTION_EN = "Personal blog of ease2K on AI full-stack development, Java backends, databases, open source, past programming contests and daily life.";
 
     private final BlogSite site;
     private final ArticleService articles;
@@ -70,8 +71,8 @@ public class HtmlPageRenderer implements PageRenderer {
         // 分享链接时爬虫读取首屏 HTML，关于页单独介绍作者。
         if ("/about".equals(path)) {
             description = english
-                    ? "I’m ease2K, a computer science student at Huazhong Agricultural University focused on Java backends and AI-assisted full-stack development. Explore my projects, past programming contests and interests."
-                    : "我是 ease2K，华中农业大学计算机科学与技术专业学生，专注于 Java 后端和 AI 辅助全栈开发。这里介绍我的项目、算法竞赛经历和个人兴趣。";
+                    ? "I’m ease2K. My background is in computer science and technology, and I focus on Java backend and AI full-stack development. Explore my projects, past programming contests and interests."
+                    : "我是 ease2K，专业为计算机科学与技术，专注于 Java 后端与 AI 全栈开发。这里介绍我的项目、算法竞赛经历与个人兴趣。";
         }
         String summary = "";
         if (article != null) {
