@@ -107,13 +107,9 @@ html:has(.journal-site) { scroll-padding-top: calc(var(--journal-header-height) 
 .journal-tech-stack .journal-section-title { min-height: 44px; align-items: center; }
 .journal-stack-group { padding: 15px 0; border-bottom: 1px solid var(--line); }
 .journal-stack-group h3 { font-size: 14px; font-weight: 650; }
+/* 徽章含有技术名称，保留原始比例，窄屏下按可用空间换行。 */
 .journal-stack-group ul { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; list-style: none; margin: 7px 0 0; }
-.journal-stack-group li { position: relative; display: grid; place-items: center; width: 38px; height: 38px; color: var(--blue-text); }
-:root[data-theme="dark"] .journal-stack-group img { filter: brightness(1.35); }
-/* 保留可读名称，键盘聚焦和触屏点按时也能查看。 */
-.journal-stack-group li span { position: absolute; bottom: 100%; z-index: 2; padding: 4px 8px; border-radius: 5px; font-size: 12px; white-space: nowrap; background: var(--text); color: var(--surface); opacity: 0; pointer-events: none; }
-.journal-stack-group li:is(:hover, :focus) span { opacity: 1; }
-.journal-stack-group li:first-child span { left: 0; }
+.journal-stack-group li img { display: block; width: 96px; height: 26px; }
 .journal-stack-group p { color: var(--muted); font-size: 13px; }
 .about-page > .journal-tech-stack + .profile-buttons { margin-block-start: 24px; }
 

@@ -8,6 +8,6 @@
 
 GitHub SVG 按原文件使用，没有重新绘制或改变比例；浅色和深色主题分别使用官方黑、白版本。
 
-## 技术栈图标
+## 技术栈徽章
 
-`tech/` 下的 SVG 来自 [Simple Icons 14.15.0](https://github.com/simple-icons/simple-icons/tree/14.15.0/icons)（CC0），调整了填充色。Spring MVC、微信小程序和 Codex 分别使用 Spring、微信和 OpenAI 标志。其余通用图标使用项目已有的 Lucide。
+`tech/` 中的 19 枚徽章复用 [ease2K 的 GitHub 个人主页](https://github.com/ease2K/ease2K/tree/main/assets/tech)，保留原文件中的署名与许可说明。SQL、Spring MVC、Spring JDBC、WebSocket、JWT、Taro、微信小程序和 Codex 沿用同一徽章版式，其中品牌标志复用原 [Simple Icons 14.15.0](https://github.com/simple-icons/simple-icons/tree/14.15.0/icons) 图形。
