@@ -117,6 +117,8 @@
       "MySQL",
       "OpenAPI",
       "Redis",
+      "RabbitMQ",
+      "Apache Kafka",
       "WebSocket"
     ],
     "read": 2,
@@ -129,6 +131,8 @@
         "MyBatis",
         "MySQL",
         "Redis",
+        "RabbitMQ",
+        "Apache Kafka",
         "WebSocket",
         "React",
         "TypeScript",

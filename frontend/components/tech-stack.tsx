@@ -4,6 +4,7 @@ const badges: Record<string, string> = {
     "Spring Boot": "springboot", "Spring MVC": "spring", MyBatis: "mybatis", "Spring JDBC": "spring-jdbc",
     WebSocket: "websocket", JWT: "jsonwebtokens", HTML: "html5", CSS: "css", React: "react", Vue: "vuedotjs",
     Vite: "vite", Taro: "taro", "uni-app": "uni-app", WeChat: "wechat", MySQL: "mysql", PostgreSQL: "postgresql",
+    RabbitMQ: "rabbitmq", "Apache Kafka": "apachekafka",
     SQLite: "sqlite", Redis: "redis", Maven: "apachemaven", Nginx: "nginx", Git: "git", Codex: "openai",
 };
 
@@ -17,6 +18,8 @@ export default function TechStack({ lang }: { lang: "zh" | "en" }) {
         { name: t("跨端开发", "Cross-platform"), tools: ["Taro", "uni-app", "WeChat"] },
         { name: t("数据库", "Databases"), tools: ["MySQL", "PostgreSQL", "SQLite"] },
         { name: t("缓存", "Caching"), tools: ["Redis"] },
+        // 将消息中间件与缓存分组展示。
+        { name: t("消息队列", "Messaging"), tools: ["RabbitMQ", "Apache Kafka"] },
         { name: t("构建与部署", "Build and deployment"), tools: ["Maven", "Nginx", "Git"] },
         { name: t("AI 开发工具", "AI development tools"), tools: ["Codex"] },
     ];
