@@ -182,7 +182,16 @@ public class PostgresOwnerEntries implements OwnerEntries {
 
         ObjectNode series = null;
         if (!remove) {
-            entry.put("date", first != null ? first : previous == null ? now : previous.path("date").asString(now));
+            String date = first != null ? first : previous == null ? now : previous.path("date").asString(now);
+            // 补发小记按原日期展示。后续编辑沿用原日期，首次公开时间仍单独记录。
+            ObjectNode dateSource = previous == null ? entry : previous;
+            if ("daily".equals(entry.path("kind").asString()) && dateSource.hasNonNull("dailyBackfillDate")) {
+                date = dateSource.path("dailyBackfillDate").asString();
+                entry.put("dailyBackfillDate", date);
+            } else {
+                entry.remove("dailyBackfillDate");
+            }
+            entry.put("date", date);
             String summary = entry.path("summary").asString().strip();
             if (summary.isBlank() || "-".equals(summary) || "—".equals(summary)) {
                 entry.put("summary", excerpt(entry.path("body").asString()));
