@@ -3,10 +3,13 @@ package com.ease2k.blog.service;
 import com.ease2k.blog.config.BlogSite;
 import com.ease2k.blog.model.Article;
 import com.ease2k.blog.owner.OwnerDatabase;
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import jakarta.servlet.http.HttpServletRequest;
 import org.commonmark.ext.gfm.tables.TablesExtension;
 import org.commonmark.parser.Parser;
 import org.commonmark.renderer.html.HtmlRenderer;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.util.HtmlUtils;
@@ -19,8 +22,10 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * 渲染首屏和公开文章正文。
+ */
 @Service
 public class HtmlPageRenderer implements PageRenderer {
 
@@ -36,7 +41,8 @@ public class HtmlPageRenderer implements PageRenderer {
     private final ObjectMapper mapper;
     private final String template;
     private final OwnerDatabase owner;
-    private final Map<BodyKey, RenderedBody> renderedBodies = new ConcurrentHashMap<>();
+    // 按原文和 HTML 的估算字节数限制总权重。
+    private final Cache<BodyKey, RenderedBody> renderedBodies;
     private final Parser markdown = Parser.builder().extensions(List.of(TablesExtension.create())).build();
     private final HtmlRenderer html = HtmlRenderer.builder().extensions(List.of(TablesExtension.create()))
             .escapeHtml(true).sanitizeUrls(true)
@@ -47,7 +53,20 @@ public class HtmlPageRenderer implements PageRenderer {
                 }
             }).build();
 
-    public HtmlPageRenderer(BlogSite site, ArticleService articles, ObjectMapper mapper, OwnerDatabase owner) throws IOException {
+    /**
+     * 初始化页面模板和正文缓存。
+     * @param site 站点配置
+     * @param articles 文章服务
+     * @param mapper JSON映射器
+     * @param owner 站主数据访问组件
+     * @param maxBytes 缓存预算字节数
+     * @throws IOException 模板读取失败
+     * @throws IllegalArgumentException 缓存预算为负数
+     * @throws IllegalStateException 页面模板缺少必要标记
+     */
+    public HtmlPageRenderer(BlogSite site, ArticleService articles, ObjectMapper mapper, OwnerDatabase owner,
+                            @Value("${blog.markdown-cache.max-bytes:33554432}") long maxBytes) throws IOException {
+        renderedBodies = bodyCache(maxBytes);
         this.site = site;
         this.articles = articles;
         this.mapper = mapper;
@@ -58,6 +77,12 @@ public class HtmlPageRenderer implements PageRenderer {
         }
     }
 
+    /**
+     * 渲染页面和客户端初始状态。
+     * @param request 页面请求
+     * @param article 文章数据
+     * @return 完整页面
+     */
     @Override
     public String render(HttpServletRequest request, Article article) {
         String path = request.getRequestURI();
@@ -115,12 +140,21 @@ public class HtmlPageRenderer implements PageRenderer {
                 .replace(ROOT, body);
     }
 
+    /**
+     * 按页面类型生成首屏主体。
+     * @param path 页面路径
+     * @param article 文章数据
+     * @param title 页面标题
+     * @param summary 摘要
+     * @param english 是否优先英文
+     * @return 正文或列表片段
+     */
     private String initialContent(String path, Article article, String title, String summary, boolean english) {
         if (article != null) {
             BodyKey key = new BodyKey(article.id(), english && !article.enBody().isBlank());
             String text = key.english() ? article.enBody() : article.body();
             // 同一地址重新发布后以新正文重建缓存。
-            String body = renderedBodies.compute(key, (unused, cached) -> cached != null && cached.source().equals(text)
+            String body = renderedBodies.asMap().compute(key, (unused, cached) -> cached != null && cached.source().equals(text)
                     ? cached : new RenderedBody(text, html.render(markdown.parse(text.replaceFirst("^# [^\\r\\n]+\\R+", ""))))).html();
             return "<main class=\"wrap main-layout\"><article class=\"detail\"><h1>" + escaped(title) + "</h1>"
                     + (!summary.isBlank() ? "<p class=\"detail-summary\">" + escaped(summary) + "</p>" : "")
@@ -140,19 +174,42 @@ public class HtmlPageRenderer implements PageRenderer {
         return "";
     }
 
+    /**
+     * 转义内嵌脚本数据。
+     * @param value 待编码数据
+     * @return 安全的JSON文本
+     */
     private String json(Object value) {
         // 脚本数据内的尖括号使用 JSON 转义，避免内容提前结束 script 元素。
         return mapper.writeValueAsString(value).replace("<", "\\u003c");
     }
 
+    /**
+     * 生成页面元数据。
+     * @param property 元数据属性
+     * @param value 待编码数据
+     * @return 转义后的标签
+     */
     private static String meta(String property, String value) {
         return "<meta property=\"" + property + "\" content=\"" + escaped(value) + "\">";
     }
 
+    /**
+     * 选择文章标题。
+     * @param article 文章数据
+     * @param english 是否优先英文
+     * @return 展示标题
+     */
     private static String articleTitle(Article article, boolean english) {
         return english && !article.enTitle().isBlank() ? article.enTitle() : article.title();
     }
 
+    /**
+     * 根据路径选择栏目。
+     * @param path 页面路径
+     * @param english 是否优先英文
+     * @return 栏目标题
+     */
     private static String sectionTitle(String path, boolean english) {
         return switch (path) {
             case "/daily" -> english ? "Journal" : "日常";
@@ -170,19 +227,60 @@ public class HtmlPageRenderer implements PageRenderer {
         };
     }
 
+    /**
+     * 转义HTML特殊字符。
+     * @param value 待编码数据
+     * @return 安全文本
+     */
     private static String escaped(String value) {
         return HtmlUtils.htmlEscape(value);
     }
 
-    private record BodyKey(String id, boolean english) {
+    /**
+     * 按估算权重创建正文缓存。
+     * @param maxBytes 缓存预算字节数
+     * @return 有界缓存
+     * @throws IllegalArgumentException 缓存预算为负数
+     */
+    static Cache<BodyKey, RenderedBody> bodyCache(long maxBytes) {
+        // 按每字符两字节外加固定开销估算，先提升为 long 避免大文本溢出。
+        return Caffeine.newBuilder().maximumWeight(maxBytes)
+                .weigher((BodyKey key, RenderedBody body) -> (int) Math.min(Integer.MAX_VALUE,
+                        192L + 2L * ((long) key.id().length() + body.source().length() + body.html().length())))
+                .build();
     }
 
-    private record RenderedBody(String source, String html) {
+    /**
+     * 按文章和实际正文语言隔离缓存。
+     * @param id 文章标识
+     * @param english 是否优先英文
+     */
+    record BodyKey(String id, boolean english) {
     }
 
+    /**
+     * 保留原文判断同一标识是否重新发布。
+     * @param source 原始正文
+     * @param html 渲染正文
+     */
+    record RenderedBody(String source, String html) {
+    }
+
+    /**
+     * 保存首屏初始化参数。
+     * @param initialData 初始列表
+     * @param initialEntry 详情文章
+     * @param initialLang 初始语言
+     * @param ownerEnabled 工作台是否启用
+     */
     private record Bootstrap(InitialData initialData, Article initialEntry, String initialLang, boolean ownerEnabled) {
     }
 
+    /**
+     * 记录首屏列表状态。
+     * @param entries 文章列表
+     * @param ready 列表是否就绪
+     */
     private record InitialData(List<ObjectNode> entries, boolean ready) {
     }
 }
