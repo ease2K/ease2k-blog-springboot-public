@@ -10,6 +10,7 @@ import org.apache.ibatis.session.SqlSessionFactoryBuilder;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.mybatis.spring.transaction.SpringManagedTransactionFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
@@ -25,6 +26,9 @@ import java.nio.file.attribute.PosixFilePermissions;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Supplier;
 
+/**
+ * 管理工作台连接和公开版本。
+ */
 @Repository
 public class OwnerDatabase {
 
@@ -36,12 +40,33 @@ public class OwnerDatabase {
     private final SqlSessionTemplate sqlSession;
     private final TransactionTemplate transactions;
     private final TransactionTemplate reads;
+
+    /**
+     * 通知后台按最新公开版本预热。
+     */
+    public record PublicContentChanged() {
+    }
+
+    private final ApplicationEventPublisher events;
+    // 只在公开写事务提交后推进，草稿和会话不影响公开缓存。
     private final AtomicLong publicVersion = new AtomicLong();
 
+    /**
+     * 初始化工作台，目录为空时禁用数据库。
+     * @param configured 工作台目录
+     * @param url 数据库地址
+     * @param username 数据库用户名
+     * @param password 数据库密码
+     * @param events 应用事件发布器
+     * @throws IOException 工作台目录创建失败
+     * @throws IllegalArgumentException 启用工作台但数据库配置无效
+     */
     public OwnerDatabase(@Value("${blog.editor-directory:}") String configured,
                          @Value("${blog.database.url:}") String url,
                          @Value("${blog.database.username:}") String username,
-                         @Value("${blog.database.password:}") String password) throws IOException {
+                         @Value("${blog.database.password:}") String password,
+                         ApplicationEventPublisher events) throws IOException {
+        this.events = events;
         if (configured.isBlank()) {
             directory = null;
             source = null;
@@ -97,39 +122,74 @@ public class OwnerDatabase {
     }
 
     @PreDestroy
+    /**
+     * 释放连接池。
+     */
     void close() {
         if (source != null) source.close();
     }
 
+    /**
+     * 判断工作台状态。
+     * @return 是否启用
+     */
     public boolean enabled() {
         return directory != null;
     }
 
+    /**
+     * 获取工作台目录。
+     * @return 数据目录，未启用时为空
+     */
     public Path directory() {
         return directory;
     }
 
+    /**
+     * 读取本进程公开版本。
+     * @return 当前版本号
+     */
     public long publicVersion() {
         return publicVersion.get();
     }
 
+    /**
+     * 获取映射器。
+     * @param <T> 映射接口类型
+     * @param type 映射接口类型
+     * @return 映射实例，未启用时为空
+     */
     <T> T mapper(Class<T> type) {
         return enabled() ? sqlSession.getMapper(type) : null;
     }
 
+    /**
+     * 在可重复读事务内查询。
+     * @param <T> 操作结果类型
+     * @param action 事务操作
+     * @return 查询结果
+     */
     <T> T read(Supplier<T> action) {
         return reads.execute(status -> action.get());
     }
 
+    /**
+     * 串行写入，公开内容提交后通知预热。
+     * @param <T> 操作结果类型
+     * @param changesPublicContent 是否影响公开内容
+     * @param action 事务操作
+     * @return 写入结果
+     */
     <T> T transaction(boolean changesPublicContent, Supplier<T> action) {
         T result = transactions.execute(status -> {
             // 先排队再读取版本，避免两个写事务同时通过版本检查。
             jdbc.execute(WRITE_LOCK);
             return action.get();
         });
-        // 草稿和会话变化无需重建公开缓存。发布事务完成后下一次读取才需要更新。
+        // 草稿和会话变化无需重建公开缓存。先推进版本，再通知后台读取。
         if (changesPublicContent) {
             publicVersion.incrementAndGet();
+            events.publishEvent(new PublicContentChanged());
         }
         return result;
     }
