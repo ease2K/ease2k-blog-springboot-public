@@ -9,7 +9,7 @@ export const releases: Release[] = [
         date: "2026-12-20",
         title: { zh: "从单店外卖到 ease2k-Life", en: "From single-store ordering to ease2k-Life" },
         changes: [
-            { zh: "新增多门店点餐手记，保留 Takeout 的核价案例。", en: "Added a multi-store ordering walkthrough alongside the original Takeout checkout notes." },
+            { zh: "新增 Life 多门店点餐和 Review 探店手记，补充 Review 与 Takeout 独立版的维护状态和源码链接。", en: "Added Life and Review notes, maintenance details and source links for standalone Review and Takeout." },
             { zh: "重写博客项目手记，说明文章撤回后搜索和缓存如何更新。", en: "Traced what happens to search and caches when a post goes private." },
         ],
     },

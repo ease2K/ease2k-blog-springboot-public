@@ -6,6 +6,10 @@ export default function ProjectCard({ entry, lang, open, detail = false }: { ent
     const t = (zh: string, en: string) => lang === "zh" ? zh : en;
     const project = entry.project;
     const statuses = { active: t("持续开发", "In development"), complete: t("已完成", "Completed"), paused: t("已暂停", "Paused") };
+    // 独立版均已结束功能开发，但维护范围不同。
+    const statusLabel = entry.id === "ease2k-review" ? t("已停止常规维护", "Regular maintenance ended")
+        : entry.id === "ease2k-sky-out" ? t("仅修复安全问题和严重缺陷", "Security and critical fixes only")
+        : project && statuses[project.status];
     const link = "/entry/" + entry.id;
     const title = lang === "en" && entry.enTitle ? entry.enTitle : entry.title;
     const problem = lang === "en" && project?.enProblem ? project.enProblem : project?.problem;
@@ -17,7 +21,7 @@ export default function ProjectCard({ entry, lang, open, detail = false }: { ent
     };
     return <section className={"project-card" + (detail ? " project-card-detail" : "")} data-entry={detail ? undefined : entry.id}>
         <div className="project-card-content">
-            {project && <span className="project-status">{statuses[project.status]}</span>}
+            {project && <span className="project-status">{statusLabel}</span>}
             <h2>{detail ? t("项目概览", "Project overview") : <a href={link} onClick={read}>{title}</a>}</h2>
             {description && <p>{description}</p>}
             {!!project?.stack.length && <div className="tags">{project.stack.map(value => <span key={value}>{value}</span>)}</div>}

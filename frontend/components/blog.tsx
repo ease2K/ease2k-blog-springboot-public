@@ -316,9 +316,10 @@ export default function Blog({ initialPath = "/", initialData, initialEntry, ini
                 <section className="about-section">
                     <h2>{t("代表项目", "Featured projects")}</h2>
                     <p>{t("我目前维护个人博客和 ease2k-Life。博客支持全文搜索和文章版本管理。ease2k-Life 将探店笔记、到店优惠和外卖点餐串联起来，顾客共用一个账号，各家门店独立管理库存、订单和员工权限。", "I maintain this blog and ease2k-Life. The blog supports full-text search and revision history. With ease2k-Life, customers use one account to read reviews, claim vouchers and order food. Each store manages its own inventory, orders and staff permissions.")}</p>
+                    <p>{t("Life 的两个前身仍可独立运行。Review 提供附近找店、笔记互动和抢券，已停止常规维护。Takeout 负责单店点餐与配送，仅修复安全问题和严重缺陷。", "Both predecessors still run independently. Review covers nearby shops, posts and vouchers. Its regular maintenance has ended. Takeout handles single-store orders and deliveries and receives only security and critical fixes.")}</p>
                     <div className="about-actions">
                         {/* 使用项目 ID，避免标题变化影响链接。 */}
-                        {list.filter(e => e.kind === "project" && (e.id === "personal-blog" || e.id === "ease2k-life")).map(e => internal("/entry/" + e.id, title(e), "text-action"))}
+                        {list.filter(e => e.kind === "project" && ["personal-blog", "ease2k-life", "ease2k-review", "ease2k-sky-out"].includes(e.id)).map(e => internal("/entry/" + e.id, title(e), "text-action"))}
                         {internal("/projects", t("全部项目", "All projects"), "text-action")}
                     </div>
                 </section>

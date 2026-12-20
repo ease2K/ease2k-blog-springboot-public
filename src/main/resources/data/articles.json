@@ -106,10 +106,10 @@
     "kind": "project",
     "title": "ease2k-Takeout · 单店点餐与订单核价",
     "enTitle": "ease2k-Takeout · Single-store checkout and pricing",
-    "summary": "面向单店的外卖点餐系统。顾客可通过 H5 或微信小程序下单，商家在同一工作台管理菜单、处理订单并查看经营报表。",
-    "enSummary": "A single-store ordering system with a mobile website, a WeChat Mini Program and a merchant dashboard for menus, orders and sales reports.",
-    "body": "这是 ease2k-Life 的单店原型。多门店的购物袋和员工权限见 [ease2k-Life 项目记录](/entry/ease2k-life)。\n\n顾客把一份番茄鸡蛋饭加入购物车后，如果商家调整了价格，订单应当按哪个价格结算？如果顾客连续点击两次提交，商家会收到几份订单？\n\n在开发 ease2k-Takeout 时，我把这两个问题放在同一个环节处理。顾客端负责记录选择，服务端在创建订单时核对菜单、计算金额，并确定本次结算包含哪些商品。\n\n## 从选餐到结算\n\n顾客端使用 React 和 Taro，共用一套代码构建 H5 页面与微信小程序。顾客可以选择菜品口味、搭配套餐饮品，填写收货地址，并选择立即配送或预约配送。\n\n提交订单时，Spring Boot 服务先校验收货地址的归属，再在数据库事务中锁定当前用户的购物车条目。计价服务按最新菜单核对商品和规格，重新计算餐品金额与打包费。如果价格发生变化，系统会中止本次提交，避免顾客在不知情的情况下按新价格下单。\n\n订单和明细写入 MySQL 后，系统只清理本次结算涉及的条目。即使两个提交请求几乎同时到达，后一个请求也无法再次使用同一批条目创建订单。\n\n## 商家何时收到新订单\n\n系统采用模拟支付。顾客在下单后有 15 分钟完成支付，支付成功后，订单从「待付款」转为「待接单」。商家接单后，可在 React 工作台中依次开始派送、确认完成。\n\n来单通知会写入数据库，事务提交后再通过 WebSocket 推送。商家即使错过实时提醒，也可以在通知中心查阅记录。顾客仅能对已付款且尚未接单的订单催单，Redis 将同一订单的催单间隔限制为 60 秒。\n\n## 从订单明细到经营报表\n\n商家可以按日期查看营业额、订单完成率和销量排名，并将报表导出为 Excel。例如，评估某款套餐的销售情况时，可以先查看它是否进入销量前十，再结合同期订单完成率判断门店的履约情况。",
-    "enBody": "This is the single-store predecessor to [ease2k-Life](/entry/ease2k-life), where I cover carts and staff permissions across stores.\n\nWhat happens if a restaurant changes the price of a dish after a customer adds it to the cart? What if the customer taps Submit twice?\n\nIn ease2k-Takeout, the server resolves both questions at checkout. The customer app records the selections. The server checks the menu, calculates the total and determines which cart items belong to the order.\n\n## Checking the cart\n\nThe mobile website and WeChat Mini Program share a React and Taro codebase. Customers can select options and drinks, enter an address and request immediate or scheduled delivery.\n\nThe Spring Boot service verifies that the address belongs to the customer and locks the relevant cart rows in a database transaction. It checks the items and options against the current menu and recalculates the food and packaging charges. A price change stops checkout so the customer cannot unknowingly order at the new price.\n\nOnce MySQL stores the order and its line items, the service clears only the rows included in that order. A second request cannot reuse those rows to create another order.\n\n## Notifying the restaurant\n\nCustomers have 15 minutes to complete a simulated payment. Payment moves the order into the queue for acceptance. Staff can then accept the order, send it out for delivery and mark it complete in the React dashboard.\n\nThe service saves each notification in the database and sends it over WebSocket after the transaction commits. Staff can find missed alerts in the notification center. Customers can send reminders only while a paid order awaits acceptance. Redis enforces a 60-second interval per order.\n\n## Reviewing sales\n\nStaff can select a date range, review revenue, completion rates and the ten best-selling items, and export the report to Excel. For example, they can check whether a meal deal reached the top ten and review how many orders the store completed during the same period.",
+    "summary": "顾客通过 H5 或微信小程序点餐，商家实时接单和处理配送。单店版仅修复安全问题和严重缺陷，新功能转至 ease2k-Life。",
+    "enSummary": "Customers order on mobile web or WeChat. Merchants handle orders and deliveries in real time. Only security and critical fixes continue here. New features go to ease2k-Life.",
+    "body": "单店版已进入维护模式，仅处理安全问题和严重缺陷。[Review 独立版](/entry/ease2k-review) 曾从商铺页跳转到这里点餐。统一登录和多门店经营的实现见 [ease2k-Life](/entry/ease2k-life)。\n\n顾客把一份番茄鸡蛋饭加入购物车后，如果商家调整了价格，订单应当按哪个价格结算？如果顾客连续点击两次提交，商家会收到几份订单？\n\n在开发 ease2k-Takeout 时，我把这两个问题放在同一个环节处理。顾客端负责记录选择，服务端在创建订单时核对菜单、计算金额，并确定本次结算包含哪些商品。\n\n## 从选餐到结算\n\n顾客端使用 React 和 Taro，共用一套代码构建 H5 页面与微信小程序。顾客可以选择菜品口味、搭配套餐饮品，填写收货地址，并选择立即配送或预约配送。\n\n提交订单时，Spring Boot 服务先校验收货地址的归属，再在数据库事务中锁定当前用户的购物车条目。计价服务按最新菜单核对商品和规格，重新计算餐品金额与打包费。如果价格发生变化，系统会中止本次提交，避免顾客在不知情的情况下按新价格下单。\n\n订单和明细写入 MySQL 后，系统只清理本次结算涉及的条目。即使两个提交请求几乎同时到达，后一个请求也无法再次使用同一批条目创建订单。\n\n## 商家何时收到新订单\n\n系统采用模拟支付。顾客在下单后有 15 分钟完成支付，支付成功后，订单从「待付款」转为「待接单」。商家接单后，可在 React 工作台中依次开始派送、确认完成。\n\n来单通知会写入数据库，事务提交后再通过 WebSocket 推送。商家即使错过实时提醒，也可以在通知中心查阅记录。顾客仅能对已付款且尚未接单的订单催单，Redis 将同一订单的催单间隔限制为 60 秒。\n\n## 从订单明细到经营报表\n\n商家可以按日期查看营业额、订单完成率和销量排名，并将报表导出为 Excel。例如，评估某款套餐的销售情况时，可以先查看它是否进入销量前十，再结合同期订单完成率判断门店的履约情况。",
+    "enBody": "The single-store version receives only security and critical fixes. [Review](/entry/ease2k-review) linked here from a restaurant listing. Shared sign-in and multi-store ordering are now part of [ease2k-Life](/entry/ease2k-life).\n\nWhat happens if a restaurant changes the price of a dish after a customer adds it to the cart? What if the customer taps Submit twice?\n\nIn ease2k-Takeout, the server resolves both questions at checkout. The customer app records the selections. The server checks the menu, calculates the total and determines which cart items belong to the order.\n\n## Checking the cart\n\nThe mobile website and WeChat Mini Program share a React and Taro codebase. Customers can select options and drinks, enter an address and request immediate or scheduled delivery.\n\nThe Spring Boot service verifies that the address belongs to the customer and locks the relevant cart rows in a database transaction. It checks the items and options against the current menu and recalculates the food and packaging charges. A price change stops checkout so the customer cannot unknowingly order at the new price.\n\nOnce MySQL stores the order and its line items, the service clears only the rows included in that order. A second request cannot reuse those rows to create another order.\n\n## Notifying the restaurant\n\nCustomers have 15 minutes to complete a simulated payment. Payment moves the order into the queue for acceptance. Staff can then accept the order, send it out for delivery and mark it complete in the React dashboard.\n\nThe service saves each notification in the database and sends it over WebSocket after the transaction commits. Staff can find missed alerts in the notification center. Customers can send reminders only while a paid order awaits acceptance. Redis enforces a 60-second interval per order.\n\n## Reviewing sales\n\nStaff can select a date range, review revenue, completion rates and the ten best-selling items, and export the report to Excel. For example, they can check whether a meal deal reached the top ten and review how many orders the store completed during the same period.",
     "date": "2026-11-27",
     "tags": [
       "Java",
@@ -125,7 +125,7 @@
     "read": 2,
     "featured": false,
     "project": {
-      "status": "active",
+      "status": "complete",
       "stack": [
         "Java 21",
         "Spring Boot",
@@ -153,7 +153,7 @@
       ],
       "sourceUrl": "https://github.com/ease2K/ease2k-Takeout-public"
     },
-    "modifiedAt": "2026-12-20T08:00:20Z"
+    "modifiedAt": "2026-12-20T08:24:40Z"
   },
   {
     "id": "ease2k-life",
@@ -162,8 +162,8 @@
     "enTitle": "ease2k-Life · From restaurant reviews to checkout",
     "summary": "我把点评和外卖接到了一起。顾客从探店笔记进入餐厅，用同一个账号点餐和查单，每家店独立管理菜单、库存和员工权限。",
     "enSummary": "Readers can go from a review to checkout and track orders with one account. Each restaurant manages its own menu, inventory and staff permissions.",
-    "body": "在 25 号店选一份午餐，先不结算。回到点评网站，打开 2 号店的点餐页面。这里的购物袋应该是空的。再回到 25 号店，刚才的午餐应该还在。\n\n这是我把单店外卖系统 [ease2k-Takeout](/entry/ease2k-sky-out) 接入点评网站后，最常用来解释门店隔离的例子。顾客的身份可以跨店复用，购物袋却要同时认准顾客和门店。\n\n## 从笔记走到收银台\n\n读者可以按城市找店，也可以从探店笔记进入商铺，查看评价和到店优惠。遇到开通外卖的餐厅，从点评网站点击「在线点餐」进入 H5，页面会接续本次登录。选菜、填写地址、提交订单并完成模拟支付后，回到点评的「我的外卖订单」就能查看进度。\n\n## 店员能看到哪些订单\n\n店长可以给员工分配接单、配送或退款等权限。一次操作需要回答两个问题。员工有权做这件事吗？这笔订单属于他所在的店吗？\n\n后端在数据库连接上设置当前门店，MySQL 视图按这个范围筛选数据，并在写入时检查门店归属。这样，即使两家店都有同名菜品，店员处理的库存和销售记录也各自独立。\n\n## 两个模块如何配合\n\nReview 和 Takeout 在同一个 Spring Boot 进程里运行。点评页查询餐厅是否营业时，可以直接调用外卖服务。两个模块分别管理自己的数据库和本地事务，一次方法调用不会自动把两个库的写入合成一笔事务。\n\n想动手试试，可以按[开发指南](https://github.com/ease2K/ease2k-Life-public/blob/main/GUIDE.md)准备本地环境，用两个示例门店重走开头的流程，再到商家后台核对订单归属。",
-    "enBody": "Add lunch to the cart at store 25. Leave without checking out and open store 2 from the review site. On a fresh account, the second cart should be empty. Return to store 25 and lunch should still be there.\n\nThat small test captures what changed when I connected [ease2k-Takeout](/entry/ease2k-sky-out) to the review site. A customer can visit many stores with one account. Each cart belongs to a particular customer at a particular store.\n\n## From a review to checkout\n\nBrowse by city or follow a review to a restaurant. If the restaurant offers delivery, opening the mobile ordering site from its listing carries over the current sign-in. Choose a meal, enter an address and complete a simulated payment. The order is now visible from the review site.\n\n## Which orders can an employee see?\n\nManagers assign permissions for tasks such as accepting orders and issuing refunds. A refund requires two checks. Can this employee issue refunds? Does the order belong to their store?\n\nThe backend sets the current store on the database connection. MySQL views filter reads by store and check writes against the same scope. Two restaurants can sell a dish with the same name and keep separate stock and sales records.\n\n## One process, two databases\n\nReview and Takeout run in one Spring Boot process. Review calls Takeout directly to check whether a restaurant is open. Each module manages its own database and local transactions. A method call between them does not make writes to both databases atomic.\n\nFollow the [setup guide](https://github.com/ease2K/ease2k-Life-public/blob/main/GUIDE.md) to try the two-store test locally, then check the order in the merchant dashboard.",
+    "body": "在 25 号店选一份午餐，先不结算。回到点评网站，打开 2 号店的点餐页面。这里的购物袋应该是空的。再回到 25 号店，刚才的午餐应该还在。\n\n这是我把单店外卖系统 [ease2k-Takeout](/entry/ease2k-sky-out) 接入 [ease2k-Review](/entry/ease2k-review) 后，最常用来解释门店隔离的例子。顾客的身份可以跨店复用，购物袋却要同时认准顾客和门店。\n\n## 从笔记走到收银台\n\n读者可以按城市找店，也可以从探店笔记进入商铺，查看评价和到店优惠。遇到开通外卖的餐厅，从点评网站点击「在线点餐」进入 H5，页面会接续本次登录。选菜、填写地址、提交订单并完成模拟支付后，回到点评的「我的外卖订单」就能查看进度。\n\n## 店员能看到哪些订单\n\n店长可以给员工分配接单、配送或退款等权限。一次操作需要回答两个问题。员工有权做这件事吗？这笔订单属于他所在的店吗？\n\n后端在数据库连接上设置当前门店，MySQL 视图按这个范围筛选数据，并在写入时检查门店归属。这样，即使两家店都有同名菜品，店员处理的库存和销售记录也各自独立。\n\n## 两个模块如何配合\n\nReview 和 Takeout 在同一个 Spring Boot 进程里运行。点评页查询餐厅是否营业时，可以直接调用外卖服务。两个模块分别管理自己的数据库和本地事务，一次方法调用不会自动把两个库的写入合成一笔事务。\n\n想动手试试，可以按[开发指南](https://github.com/ease2K/ease2k-Life-public/blob/main/GUIDE.md)准备本地环境，用两个示例门店重走开头的流程，再到商家后台核对订单归属。",
+    "enBody": "Add lunch to the cart at store 25. Leave without checking out and open store 2 from the review site. On a fresh account, the second cart should be empty. Return to store 25 and lunch should still be there.\n\nThat small test captures what changed when I connected [ease2k-Takeout](/entry/ease2k-sky-out) to [ease2k-Review](/entry/ease2k-review). A customer can visit many stores with one account. Each cart belongs to a particular customer at a particular store.\n\n## From a review to checkout\n\nBrowse by city or follow a review to a restaurant. If the restaurant offers delivery, opening the mobile ordering site from its listing carries over the current sign-in. Choose a meal, enter an address and complete a simulated payment. The order is now visible from the review site.\n\n## Which orders can an employee see?\n\nManagers assign permissions for tasks such as accepting orders and issuing refunds. A refund requires two checks. Can this employee issue refunds? Does the order belong to their store?\n\nThe backend sets the current store on the database connection. MySQL views filter reads by store and check writes against the same scope. Two restaurants can sell a dish with the same name and keep separate stock and sales records.\n\n## One process, two databases\n\nReview and Takeout run in one Spring Boot process. Review calls Takeout directly to check whether a restaurant is open. Each module manages its own database and local transactions. A method call between them does not make writes to both databases atomic.\n\nFollow the [setup guide](https://github.com/ease2K/ease2k-Life-public/blob/main/GUIDE.md) to try the two-store test locally, then check the order in the merchant dashboard.",
     "date": "2026-12-20T08:00:20Z",
     "visibility": "public",
     "tags": [
@@ -201,6 +201,55 @@
         "Staff permissions and an audit trail for administrators"
       ],
       "sourceUrl": "https://github.com/ease2K/ease2k-Life-public"
+    },
+    "modifiedAt": "2026-12-20T08:24:40Z"
+  },
+  {
+    "id": "ease2k-review",
+    "kind": "project",
+    "title": "ease2k-Review · 城市探店与优惠券秒杀",
+    "enTitle": "ease2k-Review · Local reviews and flash vouchers",
+    "summary": "按距离找店、写探店笔记、抢限量优惠券。独立版已停止常规维护，后续开发转至 ease2k-Life。",
+    "enSummary": "Find nearby shops, publish reviews and claim limited vouchers. Regular maintenance has ended. Development continues in ease2k-Life.",
+    "body": "打开一家陌生餐厅的详情页，我想先知道它离我有多远，再看看别人点过什么。Review 把附近商铺、探店笔记和优惠券放在同一条浏览路径上。\n\n## 从附近商铺到笔记\n\n选好城市和分类后，可以按距离浏览附近商铺。后端用 Redis GEO 查询附近的商铺，再从 MySQL 补齐名称、地址和图片。读者可以从笔记进入商铺，也可以点开作者主页，查看其他探店记录。\n\n## 点赞后又取消，谁还在榜上\n\n笔记详情展示最早点赞且仍保留点赞的五位用户。Redis 有序集合用点赞时间排序，取消点赞就移除对应成员。前端明确提交想要的点赞状态，重复发送同一次点赞请求也不会让计数反复增加。\n\n## 最后一张券给谁\n\n抢券请求先由 Lua 脚本检查活动时间、剩余库存和购买记录。预扣成功后，消费者从 Redis Stream 读取任务，用 Redisson 锁协调并发处理，再把订单写入 MySQL。预扣和写库分两步完成，顾客需要查询订单状态确认结果。\n\n## 独立版的去向\n\n这个版本已停止常规维护。它曾经可以跳转到 [Takeout 单店版](/entry/ease2k-sky-out) 点餐，两个系统各自维护登录状态。后来我把它们整合进 [ease2k-Life](/entry/ease2k-life)，让顾客用同一个账号探店、点餐和查单。",
+    "enBody": "When I open a restaurant listing, I want to know how far away it is and what people ordered. Review connects nearby shops, photo posts and vouchers.\n\n## Finding a place\n\nChoose a city and category to browse nearby shops by distance. Redis GEO finds nearby locations and MySQL supplies names, addresses and images. From a post, readers can open the shop or explore the author’s other reviews.\n\n## Who stays on the likes list?\n\nA post shows the first five people whose likes still stand. A Redis sorted set records when each person liked the post. Removing a like removes the member. The client sends the desired state so a repeated request does not increment the count twice.\n\n## Who gets the last voucher?\n\nA Lua script checks the sale window, stock and prior purchases. After stock is reserved, a Redis Stream consumer uses a Redisson lock to coordinate processing and writes the order to MySQL. The reservation and database write are separate steps, so customers check the order status for the outcome.\n\n## Where development continues\n\nRegular maintenance of the standalone version has ended. It could open [single-store Takeout](/entry/ease2k-sky-out), but each app managed its own session. In [ease2k-Life](/entry/ease2k-life), customers use one account to browse reviews, order meals and track deliveries.",
+    "date": "2026-12-20T08:24:40Z",
+    "visibility": "public",
+    "read": 2,
+    "featured": false,
+    "tags": [
+      "Java",
+      "Spring Boot",
+      "MySQL",
+      "Redis",
+      "Redisson",
+      "React"
+    ],
+    "project": {
+      "status": "complete",
+      "stack": [
+        "Java 21",
+        "Spring Boot",
+        "MyBatis-Plus",
+        "MySQL",
+        "Redis",
+        "Redisson",
+        "React",
+        "TypeScript"
+      ],
+      "problem": "从附近找店到抢最后一张券，Redis 在每一步负责什么？",
+      "enProblem": "How does Redis help find nearby shops and reserve the last voucher?",
+      "outcomes": [
+        "按距离查找附近商铺",
+        "图文笔记、二级回复和点赞排行",
+        "Lua 预扣库存，Redis Stream 异步处理订单"
+      ],
+      "enOutcomes": [
+        "Distance-based shop search",
+        "Photo reviews, threaded replies and likes",
+        "Lua stock reservations and Redis Stream order processing"
+      ],
+      "sourceUrl": "https://github.com/ease2K/ease2k-Review-public"
     }
   }
 ]

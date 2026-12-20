@@ -10,7 +10,8 @@ export default function HomeOverview({ projects, lang, link, continueReading }: 
     const t = (zh: string, en: string) => lang === "zh" ? zh : en;
     const title = (entry: EntrySummary) => lang === "en" && entry.enTitle ? entry.enTitle : entry.title;
     const summary = (entry: EntrySummary) => lang === "en" && entry.enSummary ? entry.enSummary : entry.summary;
-    const featured = [...projects].sort((a, b) => Number(!!b.featured) - Number(!!a.featured)).slice(0, 3);
+    // 同时展示当前项目和两个独立版的开发记录。
+    const featured = [...projects].sort((a, b) => Number(!!b.featured) - Number(!!a.featured)).slice(0, 4);
 
     return <>
         <section className="journal-cover">
