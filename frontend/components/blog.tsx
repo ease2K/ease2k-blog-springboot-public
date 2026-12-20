@@ -178,8 +178,8 @@ export default function Blog({ initialPath = "/", initialData, initialEntry, ini
         const origin = canonical ? new URL(canonical.href).origin : window.location.origin;
         // 首页和关于页切换语言时，摘要与服务端首屏保持一致。
         const pageDescription = active === "about"
-            ? t("我是 ease2K，专业为计算机科学与技术，专注于 Java 后端与 AI 全栈开发。这里介绍我的项目、算法竞赛经历与个人兴趣。", "I’m ease2K. My background is in computer science and technology, and I focus on Java backend and AI full-stack development. Explore my projects, past programming contests and interests.")
-            : t("ease2K 的个人博客，记录 AI 全栈开发、Java 后端、数据库、开源项目、算法竞赛经历与日常生活。", "Personal blog of ease2K on AI full-stack development, Java backends, databases, open source, past programming contests and daily life.");
+            ? t("我是 ease2K，在华中农业大学读计算机科学与技术。这里有我开发 ease2k-Life 和个人博客的经历，以及参加 ICPC、CCPC 的记录。", "I’m ease2K, a computer science student at Huazhong Agricultural University. Read about ease2k-Life, this blog and my ICPC and CCPC experiences.")
+            : t("ease2K 的开发手记，记录 ease2k-Life 的多门店点餐、个人博客的搜索与缓存设计，以及算法竞赛和校园生活。", "Development notes by ease2K on multi-store ordering in ease2k-Life, search and caching on this blog, programming contests and campus life.");
         const url = origin + path, description = isChangelog ? changelogCopy.description[lang] : selected ? lang === "en" ? selected.enSummary || excerpt(selected.enBody || selected.body) : selected.summary || excerpt(selected.body) : pageDescription;
         if (canonical) canonical.href = url;
         for (const [selector, value] of [['meta[name="description"]', description], ['meta[property="og:title"]', document.title], ['meta[property="og:description"]', description], ['meta[property="og:url"]', url], ['meta[property="og:type"]', selected ? "article" : "website"]]) document.querySelector(selector)?.setAttribute("content", value);
@@ -260,7 +260,7 @@ export default function Blog({ initialPath = "/", initialData, initialEntry, ini
             {active === "home" && <><HomeOverview projects={homeProjects} lang={lang} link={internal} continueReading={reading.ready ? <RecentReading entries={homeProjects} records={reading.records} lang={lang} open={go} available={reading.available} /> : null} />{!list.length && (loading ? <div className="wrap loading-state" role="status">{t("正在加载记录…", "Loading entries…")}</div> : !data.ready ? null : <div className="wrap empty-state"><NotebookPen /><h2>{t("记录即将开始", "A fresh page")}</h2><p>{t("发布内容后，这里会按主题展示最新记录。", "Published entries will appear here, organized by topic.")}</p></div>)}</>}
 
             {([...sections, "cpp"] as string[]).includes(active) && <>
-                <div className="page-heading"><div><h1>{name(active)}</h1><p>{active === "daily" ? t("收集生活里的片段，也留住偶然的想法。", "Small moments, passing thoughts, and things worth keeping.") : active === "articles" ? t("汇总日常、学习与项目中的所有文章。", "All my writing, from everyday notes to learning and projects.") : active === "projects" ? t("我做过的项目、遇到的问题和实现过程。", "The projects I build, the problems they solve, and how I make them.") : t("从一个问题开始，慢慢整理成自己的理解。", "Questions, practice, and a growing understanding.")}</p></div></div>
+                <div className="page-heading"><div><h1>{name(active)}</h1><p>{active === "daily" ? t("收集生活里的片段，也留住偶然的想法。", "Small moments, passing thoughts, and things worth keeping.") : active === "articles" ? t("汇总日常、学习与项目中的所有文章。", "All my writing, from everyday notes to learning and projects.") : active === "projects" ? t("从单店点餐到多门店经营，再到这个博客的发布和搜索。每篇记录都附有源码入口。", "Explore the move from single-store checkout to multi-store ordering, or see how this blog publishes and indexes posts. Each project includes source code.") : t("从一个问题开始，慢慢整理成自己的理解。", "Questions, practice, and a growing understanding.")}</p></div></div>
                 {active === "projects" && <div className="profile-buttons"><IconLink href={profiles.github}><PlatformIcon platform="github" />GitHub</IconLink></div>}
                 {active !== "projects" && active !== "daily" && <nav className="topic-nav" aria-label={t("技术主题", "Technology topics")}>{["articles", "algorithms", "cpp", ...technologyTopics.map(topic => topic.toLowerCase())].map(key => internal("/" + key, <>{name(key)}<small>{list.filter(entry => inSection(entry, key)).length}</small></>, "topic-link" + (active === key ? " active" : "")))}</nav>}
                 <div className="filter-bar"><div className="filter-chips">{["all", ...new Set(list.filter(e => inSection(e, active)).flatMap(e => e.tags.map(tagKey)))].map(value => <button key={value} className={tag === value ? "selected" : ""} aria-pressed={tag === value} onClick={() => setTag(value)}>{value === "all" ? t("全部", "All") : tagName(value)}</button>)}</div>{active === "daily" && <select aria-label={t("按月份筛选", "Filter by month")} value={month} onChange={e => setMonth(e.target.value)}><option value="all">{t("所有月份", "All months")}</option>{[...new Set(list.filter(e => e.kind === "daily").map(e => archiveMonth.format(new Date(e.date))))].map(value => <option key={value}>{value}</option>)}</select>}</div>
@@ -305,9 +305,9 @@ export default function Blog({ initialPath = "/", initialData, initialEntry, ini
 
             {active === "about" && <div className="about-page">
                 <div className="page-heading"><div><h1>{t("关于我", "About me")}</h1></div></div>
-                <div className="about-identity"><BrandMark className="avatar large" /><div><h2><Nickname /></h2><p>ease2K · AI Full-Stack Developer · Former Competitive Programmer</p></div></div>
-                <p className="about-intro">{t("我是 ease2K，专业为计算机科学与技术，专注于 Java 后端与 AI 全栈开发。我的主要技术栈包括 Spring Boot、React 和 TypeScript。", "I’m ease2K. My background is in computer science and technology. I focus on Java backend and AI full-stack development, primarily with Spring Boot, React and TypeScript.")}</p>
-                <p className="about-intro">{t("我的项目大多源于实际需求。我使用 Codex 参与需求分析、编码、测试与部署。工作之余，我关注一级方程式赛车（F1），也喜欢模拟赛车。", "I like building things I need. I use Codex to help define requirements, write code, test and deploy my projects. Away from the keyboard, I enjoy watching Formula 1 and sim racing.")}</p>
+                <div className="about-identity"><BrandMark className="avatar large" /><div><h2><Nickname /></h2><p>ease2K · Java Backend Developer · Former Competitive Programmer</p></div></div>
+                <p className="about-intro">{t("我是 ease2K，在华中农业大学读计算机科学与技术。我用 Java 和 Spring Boot 写后端，用 React 和 TypeScript 做网页，也用 Taro 开发点餐小程序。", "I’m ease2K, a computer science student at Huazhong Agricultural University. I write Java services with Spring Boot, build websites with React and TypeScript, and use Taro for a WeChat ordering app.")}</p>
+                <p className="about-intro">{t("写代码时，我常用 Codex 一起找遗漏的边界条件，再把它们写成测试。离开键盘后，我喜欢看 F1，也玩模拟赛车。", "I use Codex to spot edge cases and turn them into tests. Away from the keyboard, I watch Formula 1 and enjoy sim racing.")}</p>
                 <div className="profile-buttons">
                     <IconLink href={profiles.github}><PlatformIcon platform="github" />GitHub</IconLink>
                     <a className="profile-link" href="mailto:eas1ng@outlook.com">{t("邮箱", "Email")}</a>
@@ -315,9 +315,10 @@ export default function Blog({ initialPath = "/", initialData, initialEntry, ini
                 </div>
                 <section className="about-section">
                     <h2>{t("代表项目", "Featured projects")}</h2>
-                    <p>{t("我目前维护个人博客和 ease2k-Takeout 外卖系统。在博客中，我实现了全文搜索和文章版本管理。在外卖系统中，我研究数据库索引、缓存与实时订单通知，也引入了 RabbitMQ 和 Apache Kafka。", "I maintain this blog and ease2k-Takeout. The blog gave me a chance to implement full-text search and article versioning. Working on Takeout taught me more about database indexes, caching and real-time order notifications. I also added RabbitMQ and Apache Kafka to Takeout.")}</p>
+                    <p>{t("最初做 Takeout 时，我关心的是顾客连点两次提交会不会生成两笔订单。把外卖和点评接成 ease2k-Life 后，我又遇到了新问题。顾客可以跨店，店员的权限该在哪里划界？在这个博客里，我也要处理类似的边界，保证撤回的文章不会再出现在搜索结果里。", "With Takeout, I wanted to know what happened when a customer tapped checkout twice. Connecting it to restaurant reviews in ease2k-Life raised a different question. How do I let customers switch stores while keeping staff access local? On this blog I deal with a similar boundary when a post goes private and needs to disappear from search.")}</p>
                     <div className="about-actions">
-                        {list.filter(e => e.kind === "project" && (e.id === "personal-blog" || /takeout/i.test(e.title))).map(e => internal("/entry/" + e.id, title(e), "text-action"))}
+                        {/* 按固定 ID 选择代表项目，避免改标题或切换语言后链接消失。 */}
+                        {list.filter(e => e.kind === "project" && (e.id === "ease2k-life" || e.id === "personal-blog")).map(e => internal("/entry/" + e.id, title(e), "text-action"))}
                         {internal("/projects", t("全部项目", "All projects"), "text-action")}
                     </div>
                 </section>

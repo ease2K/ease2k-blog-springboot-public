@@ -6,6 +6,14 @@ export { changelogPath, changelogCopy } from "./changelog-meta";
 // 按更新日期倒序排列，同一天的相关改动合并展示。
 export const releases: Release[] = [
     {
+        date: "2026-12-20",
+        title: { zh: "从单店外卖到 ease2k-Life", en: "From single-store ordering to ease2k-Life" },
+        changes: [
+            { zh: "新增多门店点餐手记，保留 Takeout 的核价案例。", en: "Added a multi-store ordering walkthrough alongside the original Takeout checkout notes." },
+            { zh: "更新首页和作者介绍，重写博客项目手记，说明文章撤回后搜索和缓存如何更新。", en: "Updated the homepage and About page, and traced what happens to search and caches when a post goes private." },
+        ],
+    },
+    {
         date: "2026-12-15",
         title: { zh: "更新首页介绍、技术栈与项目文章", en: "Updated the homepage bio, tech badges, and project articles" },
         changes: [
