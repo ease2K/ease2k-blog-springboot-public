@@ -73,13 +73,15 @@
     "project": {
       "status": "active",
       "stack": [
-        "React",
-        "TypeScript",
-        "Vite",
         "Java",
         "Spring Boot",
         "MyBatis",
-        "PostgreSQL"
+        "PostgreSQL",
+        "Redis",
+        "Caffeine",
+        "React",
+        "TypeScript",
+        "Nginx"
       ],
       "problem": "文章转为私有后，如何避免旧链接和搜索摘要继续泄露正文？",
       "enProblem": "How do bookmarked links and search excerpts stop exposing a post after it goes private?",
@@ -127,16 +129,15 @@
     "project": {
       "status": "complete",
       "stack": [
-        "Java 21",
+        "Java",
         "Spring Boot",
         "MyBatis",
         "MySQL",
         "Redis",
         "RabbitMQ",
-        "Apache Kafka",
+        "Kafka",
         "WebSocket",
         "React",
-        "TypeScript",
         "Taro"
       ],
       "problem": "如何在菜单价格变化或顾客重复提交时，保证订单金额与明细准确？",
@@ -179,11 +180,13 @@
     "project": {
       "status": "active",
       "stack": [
-        "Java 21",
+        "Java",
         "Spring Boot",
-        "MyBatis",
+        "MyBatis-Plus",
         "MySQL",
         "Redis",
+        "Redisson",
+        "WebSocket",
         "React",
         "TypeScript",
         "Taro"
@@ -228,7 +231,7 @@
     "project": {
       "status": "complete",
       "stack": [
-        "Java 21",
+        "Java",
         "Spring Boot",
         "MyBatis-Plus",
         "MySQL",
