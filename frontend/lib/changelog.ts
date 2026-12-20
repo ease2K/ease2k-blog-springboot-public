@@ -10,7 +10,7 @@ export const releases: Release[] = [
         title: { zh: "从单店外卖到 ease2k-Life", en: "From single-store ordering to ease2k-Life" },
         changes: [
             { zh: "新增多门店点餐手记，保留 Takeout 的核价案例。", en: "Added a multi-store ordering walkthrough alongside the original Takeout checkout notes." },
-            { zh: "更新首页和作者介绍，重写博客项目手记，说明文章撤回后搜索和缓存如何更新。", en: "Updated the homepage and About page, and traced what happens to search and caches when a post goes private." },
+            { zh: "重写博客项目手记，说明文章撤回后搜索和缓存如何更新。", en: "Traced what happens to search and caches when a post goes private." },
         ],
     },
     {
