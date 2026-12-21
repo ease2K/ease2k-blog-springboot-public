@@ -1,12 +1,18 @@
+import { projectLight } from "@/lib/motion";
 import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import BeijingClock from "@/components/beijing-clock";
 import TechStack from "@/components/tech-stack";
 import type { EntrySummary } from "@/lib/content";
 
 type Lang = "zh" | "en";
 
+// 站内返回首页时不重播标题入场。
+let coverSeen = false;
+
 export default function HomeOverview({ projects, lang, link, continueReading }: { projects: EntrySummary[]; lang: Lang; link: (href: string, children: ReactNode, className?: string) => ReactNode; continueReading: ReactNode }) {
+    const [arrive] = useState(!coverSeen);
+    useEffect(() => { coverSeen = true; }, []);
     const t = (zh: string, en: string) => lang === "zh" ? zh : en;
     const title = (entry: EntrySummary) => lang === "en" && entry.enTitle ? entry.enTitle : entry.title;
     const summary = (entry: EntrySummary) => lang === "en" && entry.enSummary ? entry.enSummary : entry.summary;
@@ -14,7 +20,7 @@ export default function HomeOverview({ projects, lang, link, continueReading }: 
     const featured = [...projects].sort((a, b) => Number(!!b.featured) - Number(!!a.featured)).slice(0, 4);
 
     return <>
-        <section className="journal-cover">
+        <section className="journal-cover" data-arrive={arrive || undefined}>
             <div className="journal-landscape" aria-hidden="true" />
             <div className="wrap journal-cover-inner">
                 <h1><span className="journal-cover-name">{t("eAs1nGG-_-", "eAs1nGG-_-'s")}</span>{t(" 的个人博客", " personal blog")}</h1>
@@ -32,7 +38,7 @@ export default function HomeOverview({ projects, lang, link, continueReading }: 
             <div className="journal-home-columns">
                 {!!featured.length && <section className="journal-featured">
                     <div className="journal-section-title"><h2>{t("精选阅读", "Selected reading")}</h2>{link("/projects", <>{t("全部项目", "All projects")}<ArrowUpRight size={14} aria-hidden="true" /></>, "journal-index-link")}</div>
-                    {featured.map(entry => <article key={entry.id} className="journal-featured-entry" data-entry={entry.id}>
+                    {featured.map(entry => <article key={entry.id} onPointerMove={projectLight} className="journal-featured-entry" data-entry={entry.id}>
                         <h3>{link("/entry/" + entry.id, title(entry))}</h3>
                         {summary(entry) && <p>{summary(entry)}</p>}
                         {lang === "en" && entry.hasEnglishBody === false && <small className="journal-entry-language">Full text in Chinese</small>}

@@ -1,12 +1,14 @@
+import { useIndicator } from "@/lib/motion";
 import { List } from "lucide-react";
 
 export type Heading = { id: string; text: string; level: number };
 export type OutlineHandler = (headings: Heading[], activeId: string) => void;
 
 export default function ArticleToc({ headings, activeId, lang, compact = false }: { headings: Heading[]; activeId: string; lang: "zh" | "en"; compact?: boolean }) {
+    const indicator = useIndicator<HTMLOListElement>(activeId + lang + headings.length, true);
     if (headings.length < 2) return null;
     const label = lang === "zh" ? "文章目录" : "On this page";
-    const links = <ol>{headings.map(heading => <li key={heading.id} className={"toc-level-" + heading.level}>
+    const links = <ol ref={compact ? undefined : indicator}>{headings.map(heading => <li key={heading.id} className={"toc-level-" + heading.level}>
         <a href={"#" + heading.id} aria-current={activeId === heading.id ? "location" : undefined} onClick={event => {
             event.preventDefault();
             const target = document.getElementById(heading.id);

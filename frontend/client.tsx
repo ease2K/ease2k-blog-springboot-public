@@ -6,6 +6,7 @@ import "./styles/globals.css";
 import "./styles/corners.css";
 import "./styles/reading.css";
 import "./styles/journal.css";
+import "./styles/motion.css";
 import { smoothCorners } from "./lib/corners";
 
 smoothCorners();
@@ -28,3 +29,8 @@ if (initialEntry) {
 } else {
     createRoot(root).render(app);
 }
+
+// 后台页面暂停封面光影，保留当前动画进度。
+document.addEventListener("visibilitychange", () => {
+    document.documentElement.toggleAttribute("data-paused", document.hidden);
+});

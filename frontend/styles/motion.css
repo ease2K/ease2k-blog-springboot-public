@@ -1,0 +1,102 @@
+/* 动态效果独立于排版，静态模式直接沿用原有选中标记。 */
+@keyframes cover-title {
+    from { opacity: .55; filter: blur(4px); transform: translateY(4px); }
+}
+@keyframes mountain-light {
+    from { opacity: .25; transform: translateX(-8%); }
+    to { opacity: .8; transform: translateX(12%); }
+}
+@keyframes open-panel {
+    from { opacity: 0; transform: translateY(-4px) scale(.985); }
+}
+@keyframes confirm-copy {
+    from { opacity: .3; transform: scale(.65) rotate(-18deg); }
+}
+@keyframes reveal-theme {
+    from { clip-path: circle(0 at var(--origin)); }
+    to { clip-path: circle(150vmax at var(--origin)); }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    .journal-cover[data-arrive] h1 { animation: cover-title 540ms ease-out; }
+    .journal-site :is(.search-dialog, .article-toc-mobile dialog)[open],
+    .nav-more[open] .nav-more-panel { animation: open-panel 180ms ease-out; }
+    .code-tools .lucide-check { animation: confirm-copy 200ms ease-out; }
+    .journal-site :is(.journal-tool, .search-trigger, .journal-feature-link, .entry-row, .journal-recent article, .article-toc a) {
+        transition: background-color 160ms ease, color 160ms ease;
+    }
+    .journal-site :is(.journal-tool, .journal-cover-links a, .journal-index-link, .nav-more summary) svg,
+    .journal-stack-group img { transition: transform 180ms ease-out; }
+    .journal-tool:active svg { transform: scale(.9) rotate(12deg); }
+    .nav-more[open] summary svg { transform: rotate(180deg); }
+
+    /* 使用同一条下划线跟随导航，保留独立的键盘焦点轮廓。 */
+    .journal-site :is(.nav-items, .article-toc ol)[data-indicator] { position: relative; }
+    .nav-items[data-indicator] { isolation: isolate; }
+    .nav-items[data-indicator]::after {
+        content: ""; position: absolute; z-index: -1; pointer-events: none;
+        left: 0; top: 3px; bottom: 3px; width: var(--width); border-radius: 6px;
+        background: color-mix(in srgb, var(--blue-text) 7%, transparent);
+        transform: translateX(var(--start)); transition: transform 210ms ease-out, width 210ms ease-out;
+    }
+    .journal-site .nav-items[data-indicator] > .nav-link::after,
+    .journal-site .nav-items[data-indicator] > details > summary::after { content: none; }
+    .nav-items[data-indicator]::before, .article-toc ol[data-indicator]::before {
+        content: ""; position: absolute; pointer-events: none; z-index: 1;
+        background: var(--journal-active-text, var(--blue-text)); border-radius: 2px;
+        transition: transform 210ms ease-out, height 180ms ease;
+    }
+    .nav-items[data-indicator]::before {
+        left: 0; bottom: 3px; width: 16px; height: 2px;
+        transform: translateX(calc(var(--offset) - 8px));
+    }
+    :root .journal-site .article-toc ol[data-indicator] a[aria-current] { border-left-color: transparent; }
+    .article-toc ol[data-indicator]::before {
+        left: 0; top: 0; width: 2px; height: var(--size); transform: translate(var(--start), var(--offset));
+    }
+    ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+    ::view-transition-new(root) { animation: reveal-theme 420ms ease-out; }
+    :root:active-view-transition * { transition: none; }
+}
+
+@media screen and (min-width: 801px) and (prefers-reduced-motion: no-preference) {
+    .journal-landscape::after {
+        content: ""; position: absolute; inset: 0;
+        background: radial-gradient(ellipse at 32% 28%, #fff4bf72, transparent 48%);
+        animation: mountain-light 10s ease-in-out infinite alternate;
+    }
+    :root[data-theme="dark"] .journal-landscape::after {
+        background: radial-gradient(ellipse at 32% 28%, #89bbff52, transparent 48%);
+    }
+    :root[data-paused] .journal-landscape::after { animation-play-state: paused; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .journal-stack-group img:hover { transform: translateY(-2px) scale(1.05); }
+    .journal-index-link:hover svg { transform: translate(2px, -2px); }
+    .journal-feature-link:hover svg { transform: translateX(3px); }
+    .journal-stack-link:hover svg { transform: translateY(3px); }
+    .journal-site :is(.entry-row, .journal-recent article):hover { background-color: var(--surface-soft); }
+
+    /* 仅在项目边缘显示光线，保持正文和截图原色。 */
+    :is(.journal-featured-entry, .project-card:not(.project-card-detail)) { position: relative; }
+    :is(.journal-featured-entry, .project-card:not(.project-card-detail))::after {
+        content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
+        background: radial-gradient(190px circle at var(--x) var(--y), var(--blue-text), transparent);
+        padding: 1px; mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+        mask-composite: exclude; opacity: 0; transition: opacity 200ms ease;
+    }
+    .journal-site .journal-featured-entry::after { inset: auto 0 -1px; height: 1px; padding: 0; mask: none;
+        background: radial-gradient(180px circle at var(--x) 0, var(--blue-text), transparent); }
+    :is(.journal-featured-entry, .project-card:not(.project-card-detail)):hover::after { opacity: .8; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    @supports (interpolate-size: allow-keywords) {
+        .project-overview { interpolate-size: allow-keywords; }
+        .project-overview::details-content {
+            overflow: clip; block-size: 0;
+            transition: block-size 240ms ease, content-visibility 240ms allow-discrete;
+        }
+        .project-overview[open]::details-content { block-size: auto; }
+    }
+}
