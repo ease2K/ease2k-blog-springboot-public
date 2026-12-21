@@ -182,4 +182,6 @@ curl -fsS "$base/feed.xml"
 
 同一博客也有 [Node.js 公开版](https://github.com/ease2K/ease2k-blog-public)。平台图标及来源见 [资源署名](frontend/public/brands/CREDITS.md)。
 
-作者保留原创代码和设计的相关权利。第三方依赖与品牌素材适用各自的许可证和使用说明。
+## 许可证
+
+本仓库中 ease2k 有权授权的原创软件及相关技术文档采用 [MITNC-1.0](LICENSE)（MIT + NO CLAUDE License）。第三方代码、依赖、课程模板、他人贡献及素材适用各自原有许可；个人文章、日常、图片、证书及其他保留权利的内容不在本许可范围内。
