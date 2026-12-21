@@ -1,5 +1,6 @@
 package com.ease2k.blog.controller;
 
+import com.ease2k.blog.config.AnthropicCrawlerPolicy;
 import com.ease2k.blog.config.BlogSite;
 import com.ease2k.blog.model.Article;
 import com.ease2k.blog.model.ArticleDates;
@@ -27,12 +28,18 @@ public class SiteController {
         return Map.of("status", "UP");
     }
 
+    /**
+     * 声明 Anthropic 抓取退出偏好，并保留公开站点原有索引规则。
+     *
+     * @return robots.txt 文本内容
+     */
     @GetMapping(value = "/robots.txt", produces = "text/plain;charset=UTF-8")
     public String robots() {
         if (!site.production()) {
-            return "User-agent: *\nDisallow: /\n";
+            return AnthropicCrawlerPolicy.robotsRules() + "User-agent: *\nDisallow: /\n";
         }
-        return "User-agent: *\nDisallow: /api/\nDisallow: /index.html\nSitemap: " + site.origin() + "/sitemap.xml\n";
+        return AnthropicCrawlerPolicy.robotsRules()
+                + "User-agent: *\nDisallow: /api/\nDisallow: /index.html\nSitemap: " + site.origin() + "/sitemap.xml\n";
     }
 
     @GetMapping(value = "/sitemap.xml", produces = "application/xml;charset=UTF-8")
