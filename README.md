@@ -1,5 +1,7 @@
 # ease2k 博客 · Spring Boot 版
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+
 这是 ease2k 博客的 Spring Boot 公开版，包含公开阅读站点和站主工作台。后端使用 Java 27、Spring Boot 4.1.2 和 Spring MVC，前端沿用原博客的 React、TypeScript 和样式，由 Vite 构建。Spring Boot 在同一个端口提供 HTML、前端资源、JSON API 和 RSS。
 
 仓库自带 HTTP 请求和编辑草稿示例，以及博客和 ease2k-Takeout 两篇项目介绍。公开站点支持文章、每日小记、项目、竞赛记录、中英文阅读、全文搜索和 RSS。设置站主密码后，可以登录工作台编辑 Markdown、保存草稿、发布、查看历史版本、管理专栏与图片。工作台通过 MyBatis 读写 PostgreSQL，旧 SQLite 数据可以通过脚本导入。
