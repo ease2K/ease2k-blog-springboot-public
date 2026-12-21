@@ -1,3 +1,4 @@
+import { projectLight } from "@/lib/motion";
 import { ArrowUpRight, Code2 } from "lucide-react";
 import type { MouseEvent } from "react";
 import type { EntrySummary } from "@/lib/content";
@@ -19,7 +20,7 @@ export default function ProjectCard({ entry, lang, open, detail = false }: { ent
         if (!open || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault(); open(link);
     };
-    return <section className={"project-card" + (detail ? " project-card-detail" : "")} data-entry={detail ? undefined : entry.id}>
+    return <section onPointerMove={detail ? undefined : projectLight} className={"project-card" + (detail ? " project-card-detail" : "")} data-entry={detail ? undefined : entry.id}>
         <div className="project-card-content">
             {project && <span className="project-status">{statusLabel}</span>}
             <h2>{detail ? t("项目概览", "Project overview") : <a href={link} onClick={read}>{title}</a>}</h2>

@@ -1,4 +1,5 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { changeTheme, useIndicator } from "@/lib/motion";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { BookOpen, Folder, Trophy, UserRound, Search, Sun, Moon, ArrowUpRight, ChevronDown, ChevronRight, ArrowLeft, Clock3, CalendarDays, Globe2, X, Code2, Palette, Database, Braces, NotebookPen, Coffee, ArrowUp, GraduationCap, Pin, Rss, History } from "lucide-react";
 import Body, { preloadBody } from "@/components/article-body";
 import HitText from "@/components/hit-text";
@@ -96,6 +97,7 @@ export default function Blog({ initialPath = "/", initialData, initialEntry, ini
     const entrySection = selected?.kind === "daily" ? "daily" : selected?.kind === "project" ? "projects" : selected?.section === "competitions" && returnPath !== "/" ? "competitions" : "articles";
     const backTo = returnPath && !returnPath.startsWith("/series") ? returnPath : "/" + entrySection;
     const activeNav = active === "entry" && selected ? returnPath === "/articles" ? "articles" : entrySection : active === "award" ? "competitions" : ["algorithms", ...technologyTopics.map(topic => topic.toLowerCase()), "cpp"].includes(active) ? "articles" : active;
+    const navItems = useIndicator<HTMLDivElement>(activeNav + lang);
     const list = data.entries;
     const title = (e: EntrySummary) => lang === "en" && e.enTitle ? e.enTitle : e.title;
     const summary = (e: EntrySummary) => lang === "en" && e.enSummary ? e.enSummary : e.summary;
@@ -170,7 +172,7 @@ export default function Blog({ initialPath = "/", initialData, initialEntry, ini
         // 查询变化时清理上一轮计时和请求，只显示当前关键词的结果。
         return () => { clearTimeout(timer); controller.abort(); };
     }, [search]);
-    useEffect(() => { if (!preferencesReady) return; document.documentElement.dataset.theme = theme; }, [theme, preferencesReady]);
+    useLayoutEffect(() => { if (!preferencesReady) return; document.documentElement.dataset.theme = theme; }, [theme, preferencesReady]);
     useEffect(() => { if (!preferencesReady) return; document.documentElement.lang = lang === "zh" ? "zh-CN" : "en"; }, [lang, preferencesReady]);
     useEffect(() => { document.title = (active === "home" ? t("个人手记", "Personal notes") : active === "entry" ? (selected ? title(selected) : loading || entryState.id !== entryId(path) || entryState.loading ? t("加载中", "Loading") : entryState.failed ? t("加载失败", "Loading failed") : t("记录暂不可见", "Entry unavailable")) : active === "subscribe" ? t("订阅更新", "Subscribe") : active === "award" ? t("竞赛奖项", "Competition award") : active === "competitions" && Object.hasOwn(competitionGroups, competitionGroup) ? t(...competitionGroups[competitionGroup]) : name(active)) + " · eAs1nGG-_-"; }, [path, lang, data, loading, selected, entryState]);
     useEffect(() => {
@@ -233,7 +235,7 @@ export default function Blog({ initialPath = "/", initialData, initialEntry, ini
         <header className="site-header"><div className="wrap journal-header-layout">
             {internal("/", <><BrandMark className="brand-icon" /><span>ease2k</span></>, "journal-brand")}
             <nav className="main-nav" aria-label={t("主导航", "Main navigation")}>
-                <div className="nav-items">
+                <div ref={navItems} className="nav-items">
                     {mainNav.map(key => internal(link(key), name(key), "nav-link" + (key === "projects" ? " nav-wide" : "") + (activeNav === key ? " active" : "")))}
                     <details className="nav-more" ref={navMore} onBlur={event => {
                         if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
@@ -250,7 +252,7 @@ export default function Blog({ initialPath = "/", initialData, initialEntry, ini
             </nav>
             <div className="journal-header-tools">
                 <button className="search-trigger" aria-label={t("搜索", "Search")} onClick={() => searchDialog.current?.showModal()}><Search size={17} aria-hidden="true" /><span>{t("搜索", "Search")}</span><kbd>⌘ K</kbd></button>
-                <button className="journal-tool" aria-label={theme === "dark" ? t("切换至浅色", "Switch to light theme") : t("切换至深色", "Switch to dark theme")} onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>{theme === "dark" ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}</button>
+                <button className="journal-tool" aria-label={theme === "dark" ? t("切换至浅色", "Switch to light theme") : t("切换至深色", "Switch to dark theme")} onClick={event => changeTheme(event.currentTarget, () => setTheme(current => current === "dark" ? "light" : "dark"))}>{theme === "dark" ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}</button>
                 <button className="journal-tool journal-language" onClick={() => setLang(lang === "zh" ? "en" : "zh")} aria-label={t("切换至英文", "Switch to Chinese")}><Globe2 size={15} aria-hidden="true" /><span>{lang === "zh" ? "EN" : "中"}</span></button>
             </div>
         </div></header>
