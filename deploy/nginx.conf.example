@@ -1,3 +1,14 @@
+# 仅针对本站识别出的 Anthropic 爬虫和托管代理浏览器，保留 robots.txt 的可读性。
+map $uri $blog_crawler_policy_exempt {
+    default 0;
+    /robots.txt 1;
+}
+
+map "$blog_crawler_policy_exempt:$http_user_agent" $blog_block_anthropic {
+    default 0;
+    ~*^0:.*(ClaudeBot|Claude-User|Claude-SearchBot|Claude-Agent|Claude-Web|anthropic-ai) 1;
+}
+
 server {
     listen 80;
     server_name blog.example.com;
@@ -7,6 +18,11 @@ server {
 server {
     listen 443 ssl;
     server_name blog.example.com;
+
+    # 在静态文件与后端代理分流前拦截，包括直接由 Nginx 提供的资源。
+    if ($blog_block_anthropic) {
+        return 403;
+    }
 
     ssl_certificate /etc/letsencrypt/live/blog.example.com/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/blog.example.com/privkey.pem;
