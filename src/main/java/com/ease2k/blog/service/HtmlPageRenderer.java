@@ -1,5 +1,6 @@
 package com.ease2k.blog.service;
 
+import com.ease2k.blog.model.ArticleDates;
 import com.ease2k.blog.config.BlogSite;
 import com.ease2k.blog.model.Article;
 import com.ease2k.blog.owner.OwnerDatabase;
@@ -96,8 +97,8 @@ public class HtmlPageRenderer implements PageRenderer {
         // 分享链接时爬虫读取首屏 HTML，关于页单独介绍作者。
         if ("/about".equals(path)) {
             description = english
-                    ? "I’m ease2K. My background is in computer science and technology, and I focus on Java backend and AI full-stack development. Explore my projects, past programming contests and interests."
-                    : "我是 ease2K，专业为计算机科学与技术，专注于 Java 后端与 AI 全栈开发。这里介绍我的项目、算法竞赛经历与个人兴趣。";
+                    ? "A little about ease2K, university life, programming and motorsport."
+                    : "我是 ease2K。这里写我的大学生活、编程经历和赛车爱好。";
         }
         String summary = "";
         if (article != null) {
@@ -165,9 +166,13 @@ public class HtmlPageRenderer implements PageRenderer {
         if (home || projects || "/articles".equals(path)) {
             StringBuilder links = new StringBuilder();
             var entries = articles.articlesForFeed().stream();
-            if (home || projects) entries = entries.filter(entry -> "project".equals(entry.kind()));
-            if (home) entries = entries.sorted(Comparator.comparing((Article entry) -> Boolean.TRUE.equals(entry.featured())).reversed());
-            entries.limit(home ? 3 : 8).forEach(entry -> links.append("<li><a href=\"/entry/")
+            // 首屏和客户端使用同一更新时间，首页同时收录文章、日常与项目手记。
+            if (projects) entries = entries.filter(entry -> "project".equals(entry.kind()));
+            if (home || projects) {
+                entries = entries.sorted(Comparator.comparing((Article entry) ->
+                        ArticleDates.parse(entry.modifiedAt() == null ? entry.date() : entry.modifiedAt()).toInstant()).reversed());
+            }
+            entries.limit(home ? 7 : 8).forEach(entry -> links.append("<li><a href=\"/entry/")
                     .append(entry.id()).append("\">").append(escaped(articleTitle(entry, english))).append("</a></li>"));
             return "<main class=\"wrap\"><h1>" + escaped(title) + "</h1><ul>" + links + "</ul></main>";
         }
@@ -213,15 +218,16 @@ public class HtmlPageRenderer implements PageRenderer {
     private static String sectionTitle(String path, boolean english) {
         return switch (path) {
             case "/daily" -> english ? "Journal" : "日常";
-            case "/articles", "/cpp", "/java", "/mysql", "/html", "/css", "/javascript", "/algorithms" ->
+            case "/articles" -> english ? "Archive" : "文章归档";
+            case "/cpp", "/java", "/mysql", "/html", "/css", "/javascript", "/algorithms" ->
                     english ? "Writing" : "文章";
-            case "/projects" -> english ? "Projects" : "项目";
+            case "/projects" -> english ? "Project notes" : "项目手记";
             case "/about" -> english ? "About" : "关于我";
             case "/subscribe" -> english ? "Subscribe" : "订阅更新";
             case "/changelog" -> english ? "Changelog" : "更新日志";
             default -> {
                 if (path.startsWith("/competitions") || path.startsWith("/award/"))
-                    yield english ? "Contests" : "竞赛";
+                    yield english ? "Algorithms" : "算法笔记";
                 yield english ? "Personal notes" : "个人手记";
             }
         };

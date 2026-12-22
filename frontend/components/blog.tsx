@@ -5,15 +5,14 @@ import Body, { preloadBody } from "@/components/article-body";
 import HitText from "@/components/hit-text";
 import Subscriptions from "@/components/subscriptions";
 import { changelogCopy, changelogPath } from "@/lib/changelog-meta";
-import { Ratings, Changelog, Playground } from "@/components/page-components";
+import { Changelog, Playground } from "@/components/page-components";
 import atcoderIcon from "@/assets/brands/atcoder.webp?no-inline";
 import type { Heading, OutlineHandler } from "@/components/article-toc";
-import { profiles, portals, authoredProblems, awards, orderedAwards, sections, technologyTopics, inSection, type Entry, type EntrySummary } from "@/lib/content";
+import { profiles, portals, authoredProblems, awards, orderedAwards, sections, technologyTopics, updateTime, inSection, type Entry, type EntrySummary } from "@/lib/content";
 import { excerpt } from "@/lib/writing";
 import { tagKey, tagName as translatedTagName } from "@/lib/tags";
 import HomeOverview from "@/components/home-overview";
 import ProjectCard from "@/components/project-card";
-import TechStack from "@/components/tech-stack";
 import { RecentReading } from "@/components/reading-progress";
 import { useReadingProgress } from "@/lib/reading";
 import ArticleCorrection, { ArticleMaintenance } from "@/components/article-maintenance";
@@ -25,8 +24,8 @@ const ReadingTools = lazy(() => import("@/components/reading-tools"));
 type Lang = "zh" | "en";
 export type View = { entries: EntrySummary[]; ready: boolean };
 const names: Record<string, [string, string]> = {
-    home: ["首页", "Home"], daily: ["日常", "Journal"], articles: ["文章", "Writing"],
-    projects: ["项目", "Projects"], competitions: ["竞赛", "Contests"], about: ["关于我", "About"],
+    home: ["首页", "Home"], daily: ["日常", "Journal"], articles: ["文章归档", "Archive"],
+    projects: ["项目手记", "Project notes"], competitions: ["算法笔记", "Algorithms"], about: ["关于我", "About"],
     changelog: [changelogCopy.title.zh, changelogCopy.title.en],
     algorithms: ["算法", "Algorithms"], java: ["Java", "Java"], mysql: ["MySQL", "MySQL"], cpp: ["C++", "C++"],
     html: ["HTML", "HTML"], css: ["CSS", "CSS"], javascript: ["JavaScript", "JavaScript"],
@@ -79,6 +78,7 @@ export default function Blog({ initialPath = "/", initialData, initialEntry, ini
     const searchDialog = useRef<HTMLDialogElement>(null);
     const navMore = useRef<HTMLDetailsElement>(null);
     const main = useRef<HTMLElement>(null), focusPage = useRef(false), requestId = useRef(0);
+    const portfolio = lang === "zh" ? "https://ease2k.github.io/zh/" : "https://ease2k.github.io/";
     const t = (zh: string, en: string) => lang === "zh" ? zh : en;
     const name = (key: string) => names[key]?.[lang === "zh" ? 0 : 1] || key;
     const tagName = (value: string | undefined) => translatedTagName(value, lang);
@@ -180,7 +180,7 @@ export default function Blog({ initialPath = "/", initialData, initialEntry, ini
         const origin = canonical ? new URL(canonical.href).origin : window.location.origin;
         // 首页和关于页切换语言时，摘要与服务端首屏保持一致。
         const pageDescription = active === "about"
-            ? t("我是 ease2K，专业为计算机科学与技术，专注于 Java 后端与 AI 全栈开发。这里介绍我的项目、算法竞赛经历与个人兴趣。", "I’m ease2K. My background is in computer science and technology, and I focus on Java backend and AI full-stack development. Explore my projects, past programming contests and interests.")
+            ? t("我是 ease2K。这里写我的大学生活、编程经历和赛车爱好。", "A little about ease2K, university life, programming and motorsport.")
             : t("ease2K 的个人博客，记录 AI 全栈开发、Java 后端、数据库、开源项目、算法竞赛经历与日常生活。", "Personal blog of ease2K on AI full-stack development, Java backends, databases, open source, past programming contests and daily life.");
         const url = origin + path, description = isChangelog ? changelogCopy.description[lang] : selected ? lang === "en" ? selected.enSummary || excerpt(selected.enBody || selected.body) : selected.summary || excerpt(selected.body) : pageDescription;
         if (canonical) canonical.href = url;
@@ -217,7 +217,11 @@ export default function Blog({ initialPath = "/", initialData, initialEntry, ini
         </article>;
     }
     const showOutline = active === "entry" && outline.entry === selected?.id && outline.headings.length >= 2;
-    const homeProjects = active === "home" ? list.filter(entry => entry.kind === "project") : [];
+    // 日常和开发手记共享时间线，选读只从未出现在时间线的技术文章中挑选。
+    const updates = active === "home" ? [...list].sort((a, b) => Date.parse(updateTime(b)) - Date.parse(updateTime(a))) : [];
+    const recent = updates.slice(0, 7);
+    const picks = updates.slice(7).filter(e => e.kind === "article")
+        .sort((a, b) => Number(!!b.featured) - Number(!!a.featured)).slice(0, 3);
     const entryLoading = loading || entryState.id !== entryId(path) || entryState.loading;
     const neighbours = selected ? list.filter(entry => entry.kind === selected.kind) : [];
     const currentIndex = neighbours.findIndex(entry => entry.id === selected?.id);
@@ -246,7 +250,9 @@ export default function Blog({ initialPath = "/", initialData, initialEntry, ini
                         event.currentTarget.querySelector("summary")?.focus();
                     }}>
                         <summary className={"nav-link" + (["about", "changelog"].includes(activeNav) ? " active" : "") + (activeNav === "projects" ? " nav-more-compact-active" : "")}>{t("更多", "More")}<ChevronDown size={13} aria-hidden="true" /></summary>
-                        <div className="nav-more-panel">{moreNav.map(([key, Icon]) => internal(link(key), <><Icon size={15} aria-hidden="true" />{name(key)}</>, "nav-link" + (key === "projects" ? " nav-compact" : "") + (activeNav === key ? " active" : "")))}</div>
+                        <div className="nav-more-panel">{moreNav.map(([key, Icon]) => internal(link(key), <><Icon size={15} aria-hidden="true" />{name(key)}</>, "nav-link" + (key === "projects" ? " nav-compact" : "") + (activeNav === key ? " active" : "")))}
+                            <a className="nav-link" href={portfolio}><ArrowUpRight size={15} />{t("作品集", "Portfolio")}</a>
+                        </div>
                     </details>
                 </div>
             </nav>
@@ -259,14 +265,14 @@ export default function Blog({ initialPath = "/", initialData, initialEntry, ini
 
         <main ref={main} tabIndex={-1} className={active === "home" ? "journal-home-main" : "wrap journal-layout" + (active === "entry" ? " journal-layout-reading" : "")} id="main"><div className="main-column">
             {!loading && !data.ready && <div className={"load-notice" + (active === "home" ? " wrap" : "")} role="status"><span>{t("记录暂时未能加载，请重试。", "Entries could not load. Please try again.")}</span><button onClick={() => load()}>{t("重新加载", "Retry")}</button></div>}
-            {active === "home" && <><HomeOverview projects={homeProjects} lang={lang} link={internal} continueReading={reading.ready ? <RecentReading entries={homeProjects} records={reading.records} lang={lang} open={go} available={reading.available} /> : null} />{!list.length && (loading ? <div className="wrap loading-state" role="status">{t("正在加载记录…", "Loading entries…")}</div> : !data.ready ? null : <div className="wrap empty-state"><NotebookPen /><h2>{t("记录即将开始", "A fresh page")}</h2><p>{t("发布内容后，这里会按主题展示最新记录。", "Published entries will appear here, organized by topic.")}</p></div>)}</>}
+            {active === "home" && <><HomeOverview recent={recent} picks={picks} lang={lang} link={internal} continueReading={reading.ready ? <RecentReading entries={list} records={reading.records} lang={lang} open={go} available={reading.available} /> : null} />{!list.length && (loading ? <div className="wrap loading-state" role="status">{t("正在加载记录…", "Loading entries…")}</div> : !data.ready ? null : <div className="wrap empty-state"><NotebookPen /><h2>{t("记录即将开始", "A fresh page")}</h2><p>{t("发布内容后，这里会按主题展示最新记录。", "Published entries will appear here, organized by topic.")}</p></div>)}</>}
 
             {([...sections, "cpp"] as string[]).includes(active) && <>
-                <div className="page-heading"><div><h1>{name(active)}</h1><p>{active === "daily" ? t("收集生活里的片段，也留住偶然的想法。", "Small moments, passing thoughts, and things worth keeping.") : active === "articles" ? t("汇总日常、学习与项目中的所有文章。", "All my writing, from everyday notes to learning and projects.") : active === "projects" ? t("我做过的项目、遇到的问题和实现过程。", "The projects I build, the problems they solve, and how I make them.") : t("从一个问题开始，慢慢整理成自己的理解。", "Questions, practice, and a growing understanding.")}</p></div></div>
-                {active === "projects" && <div className="profile-buttons"><IconLink href={profiles.github}><PlatformIcon platform="github" />GitHub</IconLink></div>}
+                <div className="page-heading"><div><h1>{name(active)}</h1><p>{active === "daily" ? t("收集生活里的片段，也留住偶然的想法。", "Small moments, passing thoughts, and things worth keeping.") : active === "articles" ? t("技术笔记、项目手记与日常随笔。", "Technical notes, project logs and journal entries.") : active === "projects" ? t("按最近更新排列，记录开发中的问题、取舍与复盘。", "Decisions, debugging and retrospectives, most recently updated first.") : t("从一个问题开始，慢慢整理成自己的理解。", "Questions, practice, and a growing understanding.")}</p></div></div>
+                {active === "projects" && <div className="profile-buttons"><IconLink href={portfolio + "projects/"}>{t("查看项目与源码", "Projects and source code")}</IconLink></div>}
                 {active !== "projects" && active !== "daily" && <nav className="topic-nav" aria-label={t("技术主题", "Technology topics")}>{["articles", "algorithms", "cpp", ...technologyTopics.map(topic => topic.toLowerCase())].map(key => internal("/" + key, <>{name(key)}<small>{list.filter(entry => inSection(entry, key)).length}</small></>, "topic-link" + (active === key ? " active" : "")))}</nav>}
                 <div className="filter-bar"><div className="filter-chips">{["all", ...new Set(list.filter(e => inSection(e, active)).flatMap(e => e.tags.map(tagKey)))].map(value => <button key={value} className={tag === value ? "selected" : ""} aria-pressed={tag === value} onClick={() => setTag(value)}>{value === "all" ? t("全部", "All") : tagName(value)}</button>)}</div>{active === "daily" && <select aria-label={t("按月份筛选", "Filter by month")} value={month} onChange={e => setMonth(e.target.value)}><option value="all">{t("所有月份", "All months")}</option>{[...new Set(list.filter(e => e.kind === "daily").map(e => archiveMonth.format(new Date(e.date))))].map(value => <option key={value}>{value}</option>)}</select>}</div>
-                {(() => { const items = list.filter(e => inSection(e, active) && (tag === "all" || e.tags.some(value => tagKey(value) === tag)) && (month === "all" || archiveMonth.format(new Date(e.date)) === month)); return loading ? <div className="loading-state" role="status">{t("正在加载记录…", "Loading entries…")}</div> : !data.ready ? null : items.length ? <div className={active === "projects" ? "project-grid" : "entry-list full-list"}>{active === "projects" ? items.map(entry => <ProjectCard key={entry.id} entry={entry} lang={lang} open={go} />) : items.map(row)}</div> : <div className="empty-state"><NotebookPen /><h2>{t("这里还没有记录", "Nothing here yet")}</h2><p>{t("换个筛选条件，或稍后再来看看。", "Try another filter, or check back later.")}</p><button className="secondary-button" onClick={() => { setTag("all"); setMonth("all"); }}>{t("重置筛选", "Reset filters")}</button></div>; })()}
+                {(() => { const items = list.filter(e => inSection(e, active) && (tag === "all" || e.tags.some(value => tagKey(value) === tag)) && (month === "all" || archiveMonth.format(new Date(e.date)) === month)); if (active === "projects") items.sort((a, b) => Date.parse(updateTime(b)) - Date.parse(updateTime(a))); return loading ? <div className="loading-state" role="status">{t("正在加载记录…", "Loading entries…")}</div> : !data.ready ? null : items.length ? <div className="entry-list full-list">{items.map(row)}</div> : <div className="empty-state"><NotebookPen /><h2>{t("这里还没有记录", "Nothing here yet")}</h2><p>{t("换个筛选条件，或稍后再来看看。", "Try another filter, or check back later.")}</p><button className="secondary-button" onClick={() => { setTag("all"); setMonth("all"); }}>{t("重置筛选", "Reset filters")}</button></div>; })()}
             </>}
 
             {active === "subscribe" && <Subscriptions lang={lang} />}
@@ -282,12 +288,12 @@ export default function Blog({ initialPath = "/", initialData, initialEntry, ini
 
             {active === "competitions" && validCompetitionGroup && <div className="competitions-page">
                 {competitionGroup && <button className="back-link" onClick={() => go("/competitions")}><ArrowLeft size={15} />{t("返回竞赛", "Back to contests")}</button>}
-                <div className="page-heading"><div><h1>{competitionGroup ? t(...competitionGroups[competitionGroup]) : t("竞赛", "Contests")}</h1><p>{competitionGroup === "tutorials" ? t("记录算法学习与教学中的思考，分享知识，也梳理自己的理解。", "Reflections on learning and teaching algorithms: sharing knowledge and deepening my understanding.") : t("记录比赛中的收获，也整理从基础开始的学习笔记。", "Competition awards and programming notes, starting with the fundamentals.")}</p></div></div>
-                {!competitionGroup && <>
-                    <nav className="journal-contest-index" aria-label={t("竞赛页面目录", "On this page")}><a href="#ratings">Rating</a><a href="#awards">{t("奖项", "Awards")}</a><a href="#problems">{t("原创题目", "Problems")}</a><a href="#tutorials">{t("算法笔记", "Algorithm notes")}</a></nav>
-                    <section id="ratings" className="journal-ratings"><h2>{t("Rating 记录", "Rating history")}</h2><Ratings lang={lang} /></section>
-                </>}
-                {(!competitionGroup || competitionGroup === "awards") && <section id="awards" className="awards-section"><div className="section-heading"><h2><Trophy size={20} />{t("竞赛奖项", "Competition awards")}</h2>{!competitionGroup && internal("/competitions/awards", <>{t("查看更多", "View more")}<ChevronRight size={14} /></>, "view-all")}</div><div className="award-list">{(competitionGroup ? orderedAwards : orderedAwards.slice(0, 3)).map(a => internal("/award/" + a.id, <>
+                <div className="page-heading"><div><h1>{competitionGroup ? t(...competitionGroups[competitionGroup]) : name("competitions")}</h1>
+                    <p>{t("从一道题出发，记录解法、命题思路和比赛中的收获。", "Problems, solutions and lessons from programming contests.")}</p>
+                </div></div>
+                <div className="profile-buttons"><IconLink href={portfolio + "cp/"}>{t("参赛成绩与 Rating 曲线", "Contest results and ratings")}</IconLink></div>
+                {/* 旧奖项链接仍可查阅证书，算法笔记首页只展示题目与教程。 */}
+                {competitionGroup === "awards" && <section id="awards" className="awards-section"><div className="award-list">{orderedAwards.map(a => internal("/award/" + a.id, <>
                     <span className="award-photo"><img src={certificateThumbnail(a.certificate)} srcSet={a.certificate ? [240, 480, 768].map(width => certificateThumbnail(a.certificate, width) + " " + width + "w").join(", ") : undefined} sizes={a.pinned ? "(max-width: 540px) calc(100vw - 76px), 220px" : "(max-width: 540px) 84px, 150px"} width="180" height="128" loading={a.pinned ? "eager" : "lazy"} decoding="async" alt={a.event + " · " + a.award + "获奖证书"} /></span>
                     <div className="award-copy"><div className="award-meta">{a.pinned && <span className="award-pinned"><Pin size={12} aria-hidden="true" />{t("置顶", "Pinned")}</span>}<time dateTime={a.date}>{awardDate(a.date, lang)}</time></div><h3>{lang === "en" && a.enEvent ? a.enEvent : a.event}</h3><p><strong className="award-badge">{lang === "en" && a.enAward ? a.enAward : a.award}</strong>{a.team && <span>{a.team}</span>}</p><span className="award-open">{t("查看获奖证书", "View certificate")}<ArrowUpRight size={14} aria-hidden="true" /></span></div>
                 </>, "award-record" + (a.pinned ? " is-pinned" : "")))}</div></section>}
@@ -307,36 +313,15 @@ export default function Blog({ initialPath = "/", initialData, initialEntry, ini
 
             {active === "about" && <div className="about-page">
                 <div className="page-heading"><div><h1>{t("关于我", "About me")}</h1></div></div>
-                <div className="about-identity"><BrandMark className="avatar large" /><div><h2><Nickname /></h2><p>ease2K · AI Full-Stack Developer · Former Competitive Programmer</p></div></div>
-                <p className="about-intro">{t("我是 ease2K，专业为计算机科学与技术，专注于 Java 后端与 AI 全栈开发。我的主要技术栈包括 Spring Boot、React 和 TypeScript。", "I’m ease2K. My background is in computer science and technology. I focus on Java backend and AI full-stack development, primarily with Spring Boot, React and TypeScript.")}</p>
+                <div className="about-identity"><BrandMark className="avatar large" /><div><h2><Nickname /></h2><p>ease2K</p></div></div>
+                <p className="about-intro">{t("我在华中农业大学读计算机。以前和队友用 C++ 打比赛，现在更多时间花在写 Java 后端、维护这个博客和做 ease2k-Life 上。", "I study computer science at Huazhong Agricultural University. I used to compete with my teammates in C++. These days I spend more time writing Java, maintaining this blog and building ease2k-Life.")}</p>
                 <p className="about-intro">{t("我的项目大多源于实际需求。我使用 Codex 参与需求分析、编码、测试与部署。工作之余，我关注一级方程式赛车（F1），也喜欢模拟赛车。", "I like building things I need. I use Codex to help define requirements, write code, test and deploy my projects. Away from the keyboard, I enjoy watching Formula 1 and sim racing.")}</p>
                 <div className="profile-buttons">
                     <IconLink href={profiles.github}><PlatformIcon platform="github" />GitHub</IconLink>
                     <a className="profile-link" href="mailto:eas1ng@outlook.com">{t("邮箱", "Email")}</a>
-                    <IconLink href="https://ease2k.github.io/">{t("个人主页", "Personal site")}</IconLink>
+                    <IconLink href={portfolio}>{t("作品集", "Portfolio")}</IconLink>
+                    <IconLink href={portfolio + "resume/"}>{t("简历", "Résumé")}</IconLink>
                 </div>
-                <section className="about-section">
-                    <h2>{t("代表项目", "Featured projects")}</h2>
-                    <p>{t("我目前维护个人博客和 ease2k-Life。博客支持全文搜索和文章版本管理。ease2k-Life 将探店笔记、到店优惠和外卖点餐串联起来，顾客共用一个账号，各家门店独立管理库存、订单和员工权限。", "I maintain this blog and ease2k-Life. The blog supports full-text search and revision history. With ease2k-Life, customers use one account to read reviews, claim vouchers and order food. Each store manages its own inventory, orders and staff permissions.")}</p>
-                    <p>{t("Life 的两个前身仍可独立运行。Review 提供附近找店、笔记互动和抢券，已停止常规维护。Takeout 负责单店点餐与配送，仅修复安全问题和严重缺陷。", "Both predecessors still run independently. Review covers nearby shops, posts and vouchers. Its regular maintenance has ended. Takeout handles single-store orders and deliveries and receives only security and critical fixes.")}</p>
-                    <div className="about-actions">
-                        {/* 使用项目 ID，避免标题变化影响链接。 */}
-                        {list.filter(e => e.kind === "project" && ["personal-blog", "ease2k-life", "ease2k-review", "ease2k-sky-out"].includes(e.id)).map(e => internal("/entry/" + e.id, title(e), "text-action"))}
-                        {internal("/projects", t("全部项目", "All projects"), "text-action")}
-                    </div>
-                </section>
-                <TechStack lang={lang} />
-                {/* 竞赛平台和历史曲线归入过往参赛经历。 */}
-                <section className="about-section">
-                    <h2>{t("算法竞赛经历", "Competitive programming history")}</h2>
-                    <p>{t("我曾用 C++ 参加算法竞赛，和队友一起获得了 2026 年 CCPC 全国邀请赛（秦皇岛）银奖。", "I used to compete in programming contests with C++. My teammates and I won silver at the 2026 CCPC Invitational in Qinhuangdao.")}</p>
-                    <div className="about-actions">
-                        <IconLink href={profiles.codeforces}>Codeforces</IconLink>
-                        <IconLink href={profiles.atcoder}>AtCoder</IconLink>
-                        {internal("/competitions", t("查看竞赛记录", "Contest records"), "text-action")}
-                    </div>
-                </section>
-                <Ratings lang={lang} />
                 <section className="about-section">
                     <h2>{t("正在关注", "Current interests")}</h2>
                     <div className="interest-tags">{[t("AI 辅助开发", "AI-assisted development"), "Java", t("全栈开发", "Full-stack development"), t("系统设计", "System design"), t("数据库", "Databases"), t("性能优化", "Performance tuning"), t("开源项目", "Open source"), "F1", t("模拟赛车", "Sim racing")].map(v => <span key={v}>{v}</span>)}</div>

@@ -89,3 +89,8 @@ export function inSection(entry: EntrySummary, section: string) {
     if (section === "cpp") return entry.tags.includes("C++");
     return false;
 }
+
+// 未编辑的旧文章按首次发布时间排列。
+export function updateTime(entry: EntrySummary) {
+    return entry.modifiedAt || entry.date;
+}
