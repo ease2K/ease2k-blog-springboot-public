@@ -2,15 +2,15 @@
 html:has(.journal-site) { scroll-padding-top: calc(var(--journal-header-height) + 14px); }
 .journal-site {
     --journal-gutter: clamp(20px, 5vw, 64px);
-    --bg: #f7f9fc;
+    --bg: #fbfaf7;
     --surface: #fff;
-    --surface-soft: #eef3fa;
-    --text: #17243a;
-    --muted: #50617b;
+    --surface-soft: #f1f3f4;
+    --text: #282c30;
+    --muted: #525d66;
     --subtle: #526480;
-    --line: #d9e2ef;
-    --blue-text: #2146b7;
-    --journal-cover: #edf3fb;
+    --line: #dedfdc;
+    --blue-text: #315e84;
+    --journal-cover: #eef3f5;
     --journal-mountains: url("/wallpapers/mountains-day.svg");
     --journal-mountain-opacity: .55;
     display: flex; flex-direction: column; background: var(--bg); color: var(--text);
@@ -214,8 +214,9 @@ html:has(.journal-site) { scroll-padding-top: calc(var(--journal-header-height) 
     .journal-site .nav-link { min-height: 44px; padding-inline: 8px; }
     .journal-site .nav-more > summary { padding-inline: 8px; }
 }
-@media (max-width: 360px) {
-    .journal-site .nav-link, .journal-site .nav-more > summary { padding-inline: 5px; }
+/* 给英文导航留足横向空间，保持原有点击高度。 */
+@media (max-width: 390px) {
+    .journal-site .nav-items > .nav-link, .journal-site .nav-more > summary { padding-inline: 3px; font-size: 12px; }
 }
 @media (hover: none) {
     .journal-index-link { min-height: 44px; }
@@ -224,4 +225,48 @@ html:has(.journal-site) { scroll-padding-top: calc(var(--journal-header-height) 
     .journal-cover, .journal-site .site-header, .journal-site .site-footer, .journal-site .sidebar { display: none; }
     .journal-site .journal-layout-reading { display: block; width: 100%; }
     .journal-site .journal-article > .prose { font-size: 12pt; }
+}
+
+/* 首页更新与文章选读共用分隔线，日期统一按北京时间展示。 */
+.journal-cover-suffix { white-space: nowrap; }
+.journal-recent, .journal-featured { min-width: 0; }
+.journal-section-title h2, .journal-featured-entry h3 { font-family: Georgia, "Songti SC", "Noto Serif CJK SC", serif; }
+.journal-recent article { display: grid; grid-template-columns: auto auto 1fr; align-items: baseline; gap: 12px; padding-block: 15px; border-bottom: 1px solid var(--line); }
+.journal-recent :is(time, small) { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.journal-recent a { font-size: 15px; font-weight: 550; line-height: 1.6; overflow-wrap: anywhere; }
+.journal-recent a:hover, .filter-chips .more-tags { color: var(--blue-text); }
+.filter-bar.archive-controls { justify-content: flex-start; margin-block: 16px 0; }
+.archive-controls + .filter-bar { margin-block: 10px 16px; }
+.archive-controls select { min-height: 36px; color: var(--text); }
+
+/* 无截图的项目在同一行内分列，保留原有的单列项目顺序。 */
+.project-status[data-status="active"] { color: #11705b; }
+.project-status[data-status="maintenance"] { color: #905708; }
+.project-status:is([data-status="retired"], [data-status="paused"]) { color: var(--muted); }
+:root[data-theme="dark"] .project-status[data-status="active"] { color: #68d9bb; }
+:root[data-theme="dark"] .project-status[data-status="maintenance"] { color: #f6c373; }
+.project-overview > summary { color: var(--blue-text); font-size: 14px; cursor: pointer; padding-block: 11px; }
+.project-overview .project-card-detail { margin-block: 4px 18px; }
+.project-overview .project-card-detail h2 { display: none; }
+@media (min-width: 960px) {
+    .project-grid .project-card:not(:has(.project-capture)) .project-card-content:has(.project-results) {
+        display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); column-gap: 32px;
+    }
+    .project-grid .project-card-content > * { grid-column: 1; }
+    .project-grid .project-card:not(:has(.project-capture)) .project-card-content > .project-results { grid-column: 2; grid-row: 1 / span 5; align-self: center; padding-left: 28px; border-left: 1px solid var(--line); }
+    .project-grid .project-card:not(:has(.project-capture)) .project-results h3 { margin-top: 0; }
+}
+@media (max-width: 800px) {
+    .journal-article .reading-tools { margin-bottom: 6px; }
+    .journal-article .article-maintenance { margin: 8px 0; }
+    .journal-article .project-overview { margin-bottom: 14px; border-bottom: 1px solid var(--line); }
+    .journal-article .journal-article-byline { margin-block: 12px 8px; padding-bottom: 9px; }
+}
+@media (max-width: 540px) {
+    .journal-cover h1 { font-size: clamp(26px, 7.3vw, 34px); }
+    .journal-recent article { grid-template-columns: auto 1fr; gap: 3px 12px; }
+    .journal-recent a { grid-column: 1 / -1; }
+    .topic-nav { gap: 6px; margin-bottom: 12px; }
+    .topic-link { gap: 5px; padding-inline: 7px; }
+    .filter-chips button { padding-inline: 8px; }
 }
