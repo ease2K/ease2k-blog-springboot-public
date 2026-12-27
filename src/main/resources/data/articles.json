@@ -172,8 +172,7 @@
       "Spring Boot",
       "MySQL",
       "Redis",
-      "React",
-      "Taro"
+      "React"
     ],
     "read": 2,
     "featured": true,
@@ -188,8 +187,7 @@
         "Redisson",
         "WebSocket",
         "React",
-        "TypeScript",
-        "Taro"
+        "TypeScript"
       ],
       "problem": "顾客用同一个账号逛多家店，怎样让每家店只处理自己的订单？",
       "enProblem": "How can customers visit multiple stores with one account while merchants handle only their own orders?",
