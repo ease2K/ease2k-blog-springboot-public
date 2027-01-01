@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 使用现有 Java 27 选择逻辑；日常验证不重装本地前端依赖。
+# 使用现有 Java 21 选择逻辑；日常验证不重装本地前端依赖。
 set -euo pipefail
 cd "$(dirname "$0")/.."
 case "${1:-quick}" in
