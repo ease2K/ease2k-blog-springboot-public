@@ -22,8 +22,8 @@ case "${1:-}" in
         ;;
 esac
 
-if [[ "$(uname -s)" == Darwin ]] && jdk27="$(/usr/libexec/java_home -F -v 27 2>/dev/null)"; then
-    export JAVA_HOME="$jdk27"
+if [[ "$(uname -s)" == Darwin ]] && jdk21="$(/usr/libexec/java_home -F -v 21 2>/dev/null)"; then
+    export JAVA_HOME="$jdk21"
 fi
 java_bin="${JAVA_HOME:+$JAVA_HOME/bin/}java"
 jar=blog.jar

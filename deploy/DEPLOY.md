@@ -2,7 +2,7 @@
 
 ## 启动与站主密码
 
-将压缩包解到一个新目录。在解包目录执行 `./start-local.sh`，浏览器打开 [博客首页](http://127.0.0.1:8089/) 或 [站主工作台](http://127.0.0.1:8089/_owner)。本机需要 JDK 27、PostgreSQL 服务端工具及 OpenSSL。启动脚本在包自己的 `data/` 下创建数据库和连接密码，并仅监听 `127.0.0.1:55432`。工作台的密码凭据及图片存放在 `editor/`。
+将压缩包解到一个新目录。在解包目录执行 `./start-local.sh`，浏览器打开 [博客首页](http://127.0.0.1:8089/) 或 [站主工作台](http://127.0.0.1:8089/_owner)。本机需要 JDK 21、PostgreSQL 服务端工具及 OpenSSL。启动脚本在包自己的 `data/` 下创建数据库和连接密码，并仅监听 `127.0.0.1:55432`。工作台的密码凭据及图片存放在 `editor/`。
 
 首次配置站主密码时，在交互式终端执行 `./start-local.sh setup-owner`，输入至少 12 个字符的密码。已有站主凭据时，再执行该命令会更换密码并使旧会话失效。Ctrl+C 停止前台网站，`./start-local.sh stop-db` 停止此目录的数据库。
 
@@ -47,7 +47,7 @@ export BLOG_EDITOR_DIRECTORY="$PWD/data/restored-editor"
 
 ## Linux 配置示例
 
-`deploy/` 内的 systemd 和 Nginx 文件可用于搭建单独的 Linux 实例。应用模板使用 `/opt/ease2k-blog-springboot-postgresql/current` 作为解包目录，服务账户为 `easeblog-postgres`，配置文件为 `/etc/ease2k-blog-springboot-postgresql.env`。根据 `blog.env.example` 配置 PostgreSQL、站点来源与私有编辑目录。启用工作台时，在配置文件与 `nginx-owner-proxy.conf.example` 中设置同一个新代理密钥。备份单位使用同一环境文件和独立的 `/var/backups/ease2k-blog-postgresql` 目录。
+`deploy/` 内的 systemd 和 Nginx 文件可用于搭建单独的 Linux 实例。systemd 模板使用 Ubuntu x86_64 的 OpenJDK 21 路径。ARM64 主机请将 ExecStart 中的 Java 路径改为 /usr/lib/jvm/java-21-openjdk-arm64/bin/java。切换运行时前，先用 JDK 21 重新构建发布包。应用模板使用 `/opt/ease2k-blog-springboot-postgresql/current` 作为解包目录，服务账户为 `easeblog-postgres`，配置文件为 `/etc/ease2k-blog-springboot-postgresql.env`。根据 `blog.env.example` 配置 PostgreSQL、站点来源与私有编辑目录。启用工作台时，在配置文件与 `nginx-owner-proxy.conf.example` 中设置同一个新代理密钥。备份单位使用同一环境文件和独立的 `/var/backups/ease2k-blog-postgresql` 目录。
 
 参考配置从解包目录的 `static/assets/` 直接发送带哈希的前端资源。支持 gzip 的客户端会收到预压缩的 JavaScript、CSS 和 SVG。请从同一个发布包切换 `blog.jar` 和 `static/assets/`，并确保 Nginx 用户可读取静态文件。使用前通过 `nginx -V` 确认已包含 `http_gzip_static_module`，配置后运行 `nginx -t`。若 Nginx 缺少该模块，可以暂时去掉 `gzip_static on;`，继续直接发送原始文件。旧发布包或找不到静态文件时，Nginx 会请求 JAR 内的资源。HTML、API 和 `/media/` 仍由 Spring Boot 提供。
 

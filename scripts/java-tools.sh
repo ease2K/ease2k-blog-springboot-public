@@ -9,8 +9,8 @@ if ! command -v "$maven" >/dev/null 2>&1; then
     fi
 fi
 
-if [[ "$(uname -s)" == Darwin ]] && jdk27="$(/usr/libexec/java_home -F -v 27 2>/dev/null)"; then
-    export JAVA_HOME="$jdk27"
+if [[ "$(uname -s)" == Darwin ]] && jdk21="$(/usr/libexec/java_home -F -v 21 2>/dev/null)"; then
+    export JAVA_HOME="$jdk21"
 fi
 
 run_maven() {

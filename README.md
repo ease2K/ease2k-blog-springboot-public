@@ -2,13 +2,13 @@
 
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 
-这是 ease2k 博客的 Spring Boot 公开版，包含公开阅读站点和站主工作台。后端使用 Java 27、Spring Boot 4.1.2 和 Spring MVC，前端沿用原博客的 React、TypeScript 和样式，由 Vite 构建。Spring Boot 在同一个端口提供 HTML、前端资源、JSON API 和 RSS。
+这是 ease2k 博客的 Spring Boot 公开版，包含公开阅读站点和站主工作台。后端使用 Java 21、Spring Boot 4.1.2 和 Spring MVC，前端沿用原博客的 React、TypeScript 和样式，由 Vite 构建。Spring Boot 在同一个端口提供 HTML、前端资源、JSON API 和 RSS。
 
 仓库自带 HTTP 请求和编辑草稿示例，以及博客和 ease2k-Takeout 两篇项目介绍。公开站点支持文章、每日小记、项目、竞赛记录、中英文阅读、全文搜索和 RSS。设置站主密码后，可以登录工作台编辑 Markdown、保存草稿、发布、查看历史版本、管理专栏与图片。工作台通过 MyBatis 读写 PostgreSQL，旧 SQLite 数据可以通过脚本导入。
 
 ## 本地启动
 
-源码构建需要 JDK 27、Maven、Node.js 22.13.0 或更新版本，以及 npm。本地数据库需要 PostgreSQL 及其命令行工具和 OpenSSL。在 macOS 上，脚本会尝试自动选用已安装的 JDK 27。若 PATH 中没有 Maven，会尝试使用 IntelliJ IDEA 自带的 Maven，也可以通过 `MAVEN_CMD` 指定 Maven 可执行文件。
+源码构建需要 JDK 21、Maven、Node.js 22.13.0 或更新版本，以及 npm。本地数据库需要 PostgreSQL 及其命令行工具和 OpenSSL。在 macOS 上，脚本会尝试自动选用已安装的 JDK 21。若 PATH 中没有 Maven，会尝试使用 IntelliJ IDEA 自带的 Maven，也可以通过 `MAVEN_CMD` 指定 Maven 可执行文件。
 
 从源码启动：
 
@@ -18,11 +18,11 @@
 
 打开 [本地博客](http://127.0.0.1:8089/) 即可浏览仓库自带的公开文章。脚本将 PostgreSQL 数据放在 `data/postgres/`，数据库仅监听 `127.0.0.1:55432`。用 Ctrl+C 停止网站，用 `./start-local.sh stop-db` 停止该项目的数据库。依赖都已缓存时，可运行 `BLOG_OFFLINE=1 ./run-local.sh`。
 
-使用打好的包时，解压后直接运行 `./start-local.sh`。包内带有构建完成的前端和后端 JAR，运行时需要 JDK 27 和 PostgreSQL 工具。
+使用打好的包时，解压后直接运行 `./start-local.sh`。包内带有构建完成的前端和后端 JAR，运行时需要 JDK 21 和 PostgreSQL 工具。
 
 ### 在 IntelliJ IDEA 中调试
 
-1. 打开仓库根目录的 [pom.xml](pom.xml)，把 Project SDK 和 Maven Runner JRE 都设为 JDK 27。
+1. 打开仓库根目录的 [pom.xml](pom.xml)，把 Project SDK 和 Maven Runner JRE 都设为 JDK 21。
 2. 在项目终端运行 `npm --prefix frontend ci` 和 `npm --prefix frontend run build`。前端依赖已安装时，只需重新运行构建命令。
 3. 在 IDEA 的 Maven 面板执行 `compile`，将 `frontend/dist/` 复制到 `target/classes/static/`。然后以 Debug 模式运行 [BlogApplication.main()](src/main/java/com/ease2k/blog/BlogApplication.java)。
 4. 打开 [HTTP 请求示例](http://127.0.0.1:8089/entry/spring-web-request)，在 `PageController.article()` 打断点观察 HTML 请求。用下文的详情 API 访问同一篇文章，在 `ArticleController.entry()` 打断点观察 JSON 请求。
@@ -174,7 +174,7 @@ curl -fsS "$base/feed.xml"
 
 | 现象 | 检查方法 |
 | --- | --- |
-| `release version 27 not supported` | 检查 `java -version`、Maven 使用的 JDK 和 IDEA 的 Maven Runner JRE |
+| `release version 21 not supported` | 检查 `java -version`、Maven 使用的 JDK 和 IDEA 的 Maven Runner JRE |
 | 启动时提示缺少 `static/index.html` 或模板标记 | 先执行前端构建，然后重新执行 Maven `compile` 或打包 |
 | `/_owner` 返回 404 | 本地用 `127.0.0.1` 或 `localhost` 访问，确认已配置编辑目录。生产检查 [HTTPS 代理配置](deploy/DEPLOY.md) |
 | 列表还是旧文章 | 确认进程实际读取的内容目录，基础 JSON 修改后重启，同 ID 的在线记录会覆盖基础数据 |
